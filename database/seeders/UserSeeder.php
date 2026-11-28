@@ -13,10 +13,11 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
+        User::create([
             'name' => 'Super Admin',
             'display_name' => 'Developer Account',
             'role' => 'admin',
+            'status' => 'active',
             'email' => 'reliabletravelinfo@gmail.com',
             'status' => 'active',
             'password' => bcrypt('reliable@password'),
