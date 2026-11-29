@@ -49,9 +49,15 @@ class Package extends Model
     // Relationships
     public function packageGroups()
     {
-        return $this->belongsToMany(PackageGroup::class, 'package_groups_items', 'package_id', 'package_group_id')
+        return $this->belongsToMany(
+            PackageGroup::class,
+            'package_groups_items',
+            'package_id',
+            'package_group_id'
+        )
             ->withPivot('order_number')
-            ->orderBy('pivot_order_number');
+            ->using(PackageGroupItem::class)
+            ->orderByPivot('order_number');
     }
 
     public function schedules()
@@ -161,7 +167,8 @@ class Package extends Model
                     $slug = "{$base}-" . Str::lower(Str::random(6));
                 } while (static::where('slug', $slug)
                     ->where('id', '!=', $package->id)
-                    ->exists());
+                    ->exists()
+                );
 
                 $package->slug = $slug;
             }

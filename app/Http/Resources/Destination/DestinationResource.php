@@ -23,6 +23,7 @@ class DestinationResource extends JsonResource
             'locations_count' => $this->locations_count,
 
             'image' => ImageResource::make($this->whenLoaded('image')),
+            'locations' => LocationResource::collection($this->whenLoaded('locations'))
         ];
     }
 }

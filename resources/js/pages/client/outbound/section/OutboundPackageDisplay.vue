@@ -6,7 +6,15 @@ import GroupPackageSkeleton from '@/components/skeleton/GroupPackageSkeleton.vue
 import { useGroupPackages } from '@/composables/services/usePackages.js';
 import { onMounted } from 'vue';
 
-const { groupedPackages, fetchGroupPackages, loading, loadingMore, loadMore, isLastPage, error } = useGroupPackages();
+const {
+    groupedPackages,
+    fetchGroupPackages,
+    loading,
+    loadingMore,
+    loadMore,
+    isLastPage,
+    error
+} = useGroupPackages();
 
 onMounted(() => {
     fetchGroupPackages({ isOutbound: true, perPage: 10, page: 1 });
@@ -24,16 +32,12 @@ onMounted(() => {
             <ApiFetchError v-else-if="error" :retry="fetchGroupPackages" :description="error" />
 
             <div v-else class="flex flex-col gap-4 md:gap-6">
-                <GroupPackage
-                    v-for="group in groupedPackages"
-                    :key="group.id"
-                    :group="group"
-                    :isInbound="false"
-                    :href="route('client.outbound.group', { slug: group.slug })"
-                />
+                <GroupPackage v-for="group in groupedPackages" :key="group.id" :group="group" :isInbound="false"
+                    :href="route('client.outbound.group', { slug: group.slug })" />
                 <GroupPackageSkeleton v-if="loadingMore" />
 
-                <LoadMoreButton v-else-if="groupedPackages.length && !isLastPage" :loading="loadingMore" @click="loadMore" />
+                <LoadMoreButton v-else-if="groupedPackages.length && !isLastPage" :loading="loadingMore"
+                    @click="loadMore" />
             </div>
         </div>
     </section>

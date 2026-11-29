@@ -2,11 +2,11 @@ import { computed, ref } from 'vue'
 
 import { Package, PackageFilter } from '@/types/package-api'
 import { groupedPackageService, packageService } from '@/services/packageService'
-import { PaginatedData } from '@/types/api'
+import { PaginatedMeta } from '@/types/api'
 import {  GroupedPackageWithPackages, GroupPackageFilter } from '@/types/grouped-package'
 
 export function usePackages() {
-    const pagination = ref<PaginatedData<Package[]> | null>(null)
+    const pagination = ref<PaginatedMeta | null>(null)
     const packages = ref<Package[]>([])
     
     const loading = ref(false)
@@ -34,14 +34,15 @@ export function usePackages() {
 
         try {
             lastFilters.value = { ...filters }
-            const response = await packageService.getAll( filters)
+            
+            const response = await packageService.getAllPackages(filters)
 
-            pagination.value = response.data
+            pagination.value = response.meta
 
             if (append) {
-                packages.value.push(...response.data.data)
+                packages.value.push(...response.data)
             } else {
-                packages.value = response.data.data
+                packages.value = response.data
             }
 
             loaded.value = true
@@ -131,7 +132,7 @@ export function usePackages() {
 
 
 export function useGroupPackages() {
-    const pagination = ref<PaginatedData<GroupedPackageWithPackages[]> | null>(null)
+    const pagination = ref<PaginatedMeta | null>(null)
 
 
     const groupedPackages = ref<GroupedPackageWithPackages[]>([])
@@ -166,12 +167,12 @@ export function useGroupPackages() {
             lastFilters.value = { ...filters }
             const response = await groupedPackageService.getAll(filters)
 
-            pagination.value = response.data
+            pagination.value = response.meta
             
             if (append) {
-                groupedPackages.value.push(...response.data.data)
+                groupedPackages.value.push(...response.data)
             } else {
-                groupedPackages.value = response.data.data
+                groupedPackages.value = response.data
             }
 
             loaded.value = true

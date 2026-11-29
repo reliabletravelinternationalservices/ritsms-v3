@@ -5,8 +5,8 @@ import { Package, PackageFilter } from '@/types/package-api'
 
 
 export const packageService = {
-    async getAll(filters: PackageFilter = {}): Promise<ApiResponse<Package[]>> {
-        const { data } = await api.get<ApiResponse<Package[]>>('/packages', { params: filters })
+    async getAllPackages(filters: PackageFilter = {}): Promise<ApiResponse<Package[]>> {
+        const { data } = await api.get<ApiResponse<Package[]>>(route('public.packages'), { params: filters })
         return data
     },
 }

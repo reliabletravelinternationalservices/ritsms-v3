@@ -3,21 +3,24 @@
 namespace App\Observers;
 
 use App\Models\Destination;
+use App\Services\Cache\CacheService;
 use Illuminate\Support\Facades\Cache;
 
 class DestinationObserver
 {
 
+    public function __construct(private readonly CacheService $cache) {}
+
     private function clearCache(): void
     {
-        Cache::tags(['countries'])->flush();
+        $this->cache->flushGroup('countries');
     }
     /**
      * Handle the Destination "created" event.
      */
     public function created(Destination $destination): void
     {
-       $this->clearCache();
+        $this->clearCache();
     }
 
     /**

@@ -31,5 +31,5 @@ import { SECTION_DELAYS } from './constants';
         <MotionWrapper :delay="SECTION_DELAYS.outboundSection">
             <FeaturedOutboundPackage />
         </MotionWrapper>
-    </AppLayout>     
+    </AppLayout>
 </template>

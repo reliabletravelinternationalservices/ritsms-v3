@@ -27,8 +27,26 @@ class GetCountriesRequest extends FormRequest
             'tag'         => ['nullable', 'string', 'max:100'],
             'page'        => ['nullable', 'integer', 'min:1'],
             'perPage'     => ['nullable', 'integer', 'min:1', 'max:100'],
-            'with'            => ['nullable', 'array'],
-            'with.locations'  => ['sometimes', 'boolean'],
+
+            'with'           => ['sometimes', 'nullable', 'array'],
+            'with.locations' => ['sometimes', 'boolean'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $with = $this->input('with', []);
+
+        if (isset($with['locations'])) {
+            $with['locations'] = filter_var(
+                $with['locations'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+
+            $this->merge([
+                'with' => $with,
+            ]);
+        }
     }
 }

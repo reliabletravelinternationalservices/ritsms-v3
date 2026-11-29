@@ -4,7 +4,11 @@ namespace App\Providers;
 
 use App\Models\Destination;
 use App\Models\Package;
+use App\Models\PackageGroup;
+use App\Models\PackageGroupItem;
 use App\Observers\DestinationObserver;
+use App\Observers\GroupItemObserver;
+use App\Observers\PackageGroupObserver;
 use App\Observers\PackageObserver;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -31,8 +35,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        $this->getLimit('packages');
-        $this->getLimit('countries', 120);
+        $this->getLimit('public-api');
         $this->getObserver();
     }
 
@@ -44,7 +47,6 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute($maxAttempts)
                 ->by($request->ip());
         });
-
     }
 
 
@@ -52,5 +54,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Destination::observe(DestinationObserver::class);
         Package::observe(PackageObserver::class);
+        PackageGroup::observe(PackageGroupObserver::class);
+        PackageGroupItem::observe(GroupItemObserver::class);
     }
 }

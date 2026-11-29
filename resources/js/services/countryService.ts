@@ -3,8 +3,8 @@ import type { ApiResponse } from '@/types/api'
 import type { CountryFilter, CountryWithLocations } from '@/types/country'
 
 export const countryService = {
-    async getAll(filters: CountryFilter = {}): Promise<ApiResponse<CountryWithLocations[]>> {
-        const { data } = await api.get<ApiResponse<CountryWithLocations[]>>('/countries', {
+    async getCountry(filters: CountryFilter = {}): Promise<ApiResponse<CountryWithLocations[]>> {
+        const { data } = await api.get<ApiResponse<CountryWithLocations[]>>(route('public.countries'), {
             params: filters
         })
         return data

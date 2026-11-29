@@ -6,13 +6,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->group(function () {
 
-    Route::middleware('throttle:countries')->group(function () {
-        Route::get('countries', [DestinationController::class, 'getCountries']);
-    });
+    Route::middleware('throttle:public-api')->name('public.')->group(function () {
+        Route::controller(DestinationController::class)->group(function () {
+            Route::get('countries', 'getCountries')->name('countries');
+        });
 
-    Route::middleware('throttle:packages')->group(function () {
-        Route::get('packages', [PackageController::class, 'getPackages']);
-        Route::get('packages/groups', [PackageController::class, 'getGroupedPackage']);
-    });
 
+        Route::controller(PackageController::class)->group(function () {
+            Route::get('packages', 'getPackages')->name('packages');
+            Route::get('packages/groups', 'getGroupedPackage')->name('packages.group');
+        });
+    });
 });

@@ -1,23 +1,15 @@
 <?php
 
-namespace App\Services\Api\V1;
+namespace App\Services\Api\V1\Destinations;
 
 use App\Models\Destination;
 use Illuminate\Support\Arr;
 
-class DestinationRepository
+class DestinationService
 {
 
-    public function fetchCountries(array $params = [])
+    public function fetchCountries(array $filters = [])
     {
-        // Only allow supported parameters
-        $filters = Arr::only($params, [
-            'countryName',
-            'tag',
-            'page',
-            'perPage',
-            'with',
-        ]);
 
         $query = Destination::query()
             ->select([
@@ -40,7 +32,7 @@ class DestinationRepository
         // Search country
         $query->when(
             filled(Arr::get($filters, 'countryName')),
-            fn ($q) => $q->where(
+            fn($q) => $q->where(
                 'country',
                 'like',
                 '%' . Arr::get($filters, 'countryName') . '%'
@@ -50,7 +42,7 @@ class DestinationRepository
         // Filter by tag
         $query->when(
             filled(Arr::get($filters, 'tag')),
-            fn ($q) => $q->where('tag', Arr::get($filters, 'tag'))
+            fn($q) => $q->where('tag', Arr::get($filters, 'tag'))
         );
 
         /*
@@ -64,7 +56,7 @@ class DestinationRepository
             FILTER_VALIDATE_BOOLEAN
         )) {
             $query->with([
-                'locations' => fn ($q) => $q
+                'locations' => fn($q) => $q
                     ->with('image:id,mediable_id,mediable_type,file_name,file_path,alt_text')
                     ->latest(),
             ]);
@@ -99,6 +91,4 @@ class DestinationRepository
 
         return $query->get();
     }
-
-
 }

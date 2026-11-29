@@ -3,10 +3,10 @@ import ExploreButton from '@/components/ExploreButton.vue';
 import PackageCarousel from '@/components/PackageCarousel.vue';
 import { Icon } from '@iconify/vue';
 import ValidToForeignBanner from '@/components/ValidToForeignBanner.vue';
-import { GroupedPackage } from '@/types/grouped-package';
+import { GroupedPackageWithPackages } from '@/types/grouped-package';
 
 
-const props = defineProps<{ group: GroupedPackage , href?: string, isInbound?: boolean}>()
+const props = defineProps<{ group: GroupedPackageWithPackages, href?: string, isInbound?: boolean }>()
 
 
 const {
@@ -29,10 +29,12 @@ const {
                     <Icon icon="solar:pin-bold" width="24" height="24" class="shrink-0" aria-hidden="true" />
                     <span class="font-bold font-roboto text-md md:text-lg uppercase">FEATURED TOURS</span>
                 </p>
-                <h2 class="font-bold font-montserrat text-lg sm:text-xl md:text-2xl uppercase leading-snug line-clamp-2 break-words w-full">
+                <h2
+                    class="font-bold font-montserrat text-lg sm:text-xl md:text-2xl uppercase leading-snug line-clamp-2 break-words w-full">
                     {{ title }}
                 </h2>
-                <p v-if="description" class="font-roboto text-sm md:text-base line-clamp-2 break-words w-full">{{ description }}</p>
+                <p v-if="description" class="font-roboto text-sm md:text-base line-clamp-2 break-words w-full">{{
+                    description }}</p>
                 <ValidToForeignBanner v-if="tag" :tag="tag" />
             </div>
             <span v-if="href" class="shrink-0 w-[110px] sm:w-auto">

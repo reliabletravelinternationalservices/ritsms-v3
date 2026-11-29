@@ -37,7 +37,7 @@ export function useCountry() {
         try {
             lastFilters.value = { ...filters }
 
-            const response = await countryService.getAll(filters)
+            const response = await countryService.getCountry(filters)
 
             pagination.value = response.meta
 
