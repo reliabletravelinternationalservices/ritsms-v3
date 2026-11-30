@@ -8,5 +8,5 @@ export const SECTION_DELAYS = Object.freeze({
 
 
 
-export const DESTINATION_HERO_IMAGE = getImageUrl('upload/agency/destination_image.png');
+export const DESTINATION_HERO_IMAGE = getImageUrl('assets/others/destination_image.webp');
 

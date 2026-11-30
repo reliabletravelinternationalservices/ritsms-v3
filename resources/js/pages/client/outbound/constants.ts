@@ -1,7 +1,7 @@
 import { getImageUrl } from "@/lib/utils";
 import { Option } from "./types";
 
-export const OUTBOUND_IMAGE = getImageUrl('upload/agency/outbound_image.png');
+export const OUTBOUND_IMAGE = getImageUrl('assets/others/outbound_image.webp');
 
 export const SEASON_FILTER_OPTIONS: Option[] = [
   { label: 'Winter', value: 'winter' },
