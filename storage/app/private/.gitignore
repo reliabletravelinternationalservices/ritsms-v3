@@ -1,5 +1,5 @@
 *
-!upload/
-!upload/**
+!assets/
+!assets/**
 
 !.gitignore
