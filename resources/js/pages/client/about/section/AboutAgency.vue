@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { imageViewer } from '@/lib/imageViewer';
+import { ImageItem, imageViewer } from '@/lib/imageViewer';
+import { CLIENT_IMAGES } from '../constants';
 
-const appUrl = import.meta.env.VITE_APP_URL;
 
-const images = Array.from({ length: 15 }, (_, i) => {
-  const num = i + 1
-
-  return {
-    url: `${appUrl}/storage/upload/agency/client_${num}.png`,
-    alt_text: `clients ${num}`,
-  }
-})
+const images = CLIENT_IMAGES.map((image) => ({
+    url: image.src,
+    alt_text: image.alt,
+} as ImageItem));
 
 const openImageViewer = () => {
     imageViewer.open(images);

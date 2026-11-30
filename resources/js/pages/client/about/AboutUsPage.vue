@@ -17,6 +17,7 @@ import MotionWrapper from '@/components/ui/MotionWrapper.vue';
 
 // CONSTANTS
 import { SECTION_DELAYS } from './constants';
+import ClientImages from './section/ClientImages.vue';
 
 </script>
 
@@ -31,6 +32,9 @@ import { SECTION_DELAYS } from './constants';
         </MotionWrapper>
         <MotionWrapper :delay="SECTION_DELAYS.video">
             <AgencyVideo />
+        </MotionWrapper>
+        <MotionWrapper :delay="SECTION_DELAYS.video">
+            <ClientImages />
         </MotionWrapper>
         <MotionWrapper :delay="SECTION_DELAYS.partner">
             <PartnerAgency />

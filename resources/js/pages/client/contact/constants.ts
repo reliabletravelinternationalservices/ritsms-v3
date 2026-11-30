@@ -34,7 +34,7 @@ export const AGENCY_SOCIAL_MEDIA = Object.freeze({
 })
 
 
-export const AGENCY_OFFER_IMAGE = getImageUrl('upload/agency/services.png');
+export const AGENCY_OFFER_IMAGE = getImageUrl('assets/others/services.webp');
 
 
 export const AGENCY_BOOKING_PROCESS = [
