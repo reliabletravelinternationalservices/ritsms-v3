@@ -13,7 +13,6 @@ export const SECTION_DELAYS = Object.freeze({
     faq: 0.40, 
 });
 
-export const AGENCY_RATING_IMAGE = getImageUrl('assets/others/rits_fam.webp');
 
 export const CLIENT_IMAGES: ImageProps[] = Array.from(
     { length: 15 },

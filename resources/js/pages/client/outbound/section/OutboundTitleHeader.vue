@@ -3,7 +3,7 @@ import DestinationDropdownBreadcrumb from '@/components/DestinationDropdownBread
 import { scrollToSection } from '@/lib/utils';
 import { BreadcrumbItemType } from '@/types';
 import { Icon } from '@iconify/vue';
-import { OUTBOUND_IMAGE } from '../constants';
+import outboundImage from '@/assets/others/outbound_image.webp'
 
 const breadcrumbItems: BreadcrumbItemType[] = [
   { title: 'Home', href: route('client.landing') },
@@ -24,8 +24,7 @@ const breadcrumbItems: BreadcrumbItemType[] = [
 <template>
   <section class="w-full h-auto min-h-[400px] md:h-[400px] lg:h-[500px] relative overflow-hidden flex">
     <div class="w-full h-full absolute top-0 left-0">
-      <img class="w-full h-full object-cover"
-        :src="OUTBOUND_IMAGE"
+      <img class="w-full h-full object-cover" :src="outboundImage"
         alt="International travel destinations for outbound tour packages">
 
       <span class="absolute inset-0 bg-gradient-to-t bg-black/60 flex items-end justify-start">

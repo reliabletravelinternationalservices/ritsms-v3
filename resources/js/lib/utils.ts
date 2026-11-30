@@ -184,7 +184,6 @@ export const getImageUrl = (path: string) => {
 
 
 
-
 export function getDestinationIdByCountry(
     destinations: Destination[],
     country: string

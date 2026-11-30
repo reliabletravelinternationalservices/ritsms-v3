@@ -7,7 +7,7 @@ import MotionWrapper from '@/components/ui/MotionWrapper.vue';
 import CarouselSection from '@/pages/client/home/section/ImageCarousel.vue';
 
 // SECTIONS
-import  DestinationCarousel from './section/DestinationCarousel.vue';
+import DestinationCarousel from './section/DestinationCarousel.vue';
 import InboundPackageCarousel from './section/InboundPackageCarousel.vue';
 import OutboundPackageCarousel from './section/OutboundPackageCarousel.vue';
 import AgencyServices from './section/AgencyServices.vue';
@@ -22,6 +22,7 @@ import {
 } from './constants';
 
 
+
 </script>
 
 <template>
@@ -34,7 +35,7 @@ import {
         </MotionWrapper>
 
         <MotionWrapper :delay="LANDING_DELAYS.inboundSection">
-            <InboundPackageCarousel  />
+            <InboundPackageCarousel />
         </MotionWrapper>
 
         <MotionWrapper :delay="LANDING_DELAYS.outboundSection">

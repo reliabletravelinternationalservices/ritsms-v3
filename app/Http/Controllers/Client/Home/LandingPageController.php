@@ -9,6 +9,7 @@ use App\Models\PackageGroup;
 use App\Services\Client\LandingService;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+
 class LandingPageController extends Controller
 {
     public function __construct(protected LandingService $service) {}
@@ -44,7 +45,7 @@ class LandingPageController extends Controller
     //     //     }
     //     // });
 
-        
+
     //     // Destination::chunkById(100, function ($destinations) use (&$count) {
     //     //     foreach ($destinations as $destination) {
     //     //         do {
@@ -63,8 +64,8 @@ class LandingPageController extends Controller
     //     //         $count++;
     //     //     }
     //     // });
-        
-        
+
+
     //     PackageGroup::chunkById(100, function ($packageGroups) use (&$count) {
     //         foreach ($packageGroups as $packageGroup) {
     //             do {

@@ -1,4 +1,3 @@
-import { getImageUrl } from "@/lib/utils";
 
 
 export const SECTION_DELAYS = Object.freeze({
@@ -32,9 +31,6 @@ export const AGENCY_SOCIAL_MEDIA = Object.freeze({
         icon: 'mdi:youtube',
     }
 })
-
-
-export const AGENCY_OFFER_IMAGE = getImageUrl('assets/others/services.webp');
 
 
 export const AGENCY_BOOKING_PROCESS = [
