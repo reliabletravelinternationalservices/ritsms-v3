@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File;
 
 class GenerateStaticAssets extends Command
 {
- protected $signature = 'storage:private
+ protected $signature = 'storage:generate
                             {--overwrite : Overwrite existing files}';
 
     protected $description = 'Copy files from private storage to public storage';

@@ -32,7 +32,7 @@ withDefaults(defineProps<Props>(), {
             
             <div class="flex flex-col gap-4">
                 <div class="flex flex-col gap-2">
-                    <img :src="appUrl + '/storage/upload/agency/logo.png'" alt="Agency Logo" class="w-28 h-28 object-cover" />
+                    <img :src="appUrl + '/storage/assets/logos/logo.webp'" alt="Agency Logo" class="w-28 h-28 object-cover" />
                     <Link :href="route('client.contact')"><button class="w-28 bg-[var(--tertiary-custom)] py-2 text-[var(--secondary-custom)] font-bold hover:bg-[var(--tertiary-hover-custom)] duration-75 ease-in" type="button">Inquire Now</button></Link>
                 </div>
                 <div>
@@ -44,9 +44,9 @@ withDefaults(defineProps<Props>(), {
                 <div class="flex flex-col gap-1">
                     <h3 class="text-[var(--primary-custom)] font-bold font-roboto text-sm">PAYMENT GATEWAYS</h3>
                     <span class="flex items-center justify-start gap-2">
-                        <img :src="appUrl + '/storage/upload/agency/visa_logo.png'" alt="visa" class="w-12 h-8 object-cover" />
-                        <img :src="appUrl + '/storage/upload/agency/paypal_logo.png'" alt="paypal" class="w-12 h-8 object-cover" />
-                        <img :src="appUrl + '/storage/upload/agency/gcash_logo.png'" alt="gcash" class="w-12 h-8 object-cover" />
+                        <img :src="appUrl + '/storage/assets/gateways/visa_logo.webp'" alt="visa" class="w-12 h-8 object-cover" />
+                        <img :src="appUrl + '/storage/assets/gateways/paypal_logo.webp'" alt="paypal" class="w-12 h-8 object-cover" />
+                        <img :src="appUrl + '/storage/assets/gateways/gcash_logo.webp'" alt="gcash" class="w-12 h-8 object-cover" />
                     </span>
                 </div>
             </div>
