@@ -13,6 +13,7 @@ import InfoTooltip from '@/components/InfoTooltip.vue';
 import { Button } from '@/components/ui/button';
 import { LoaderCircle } from 'lucide-vue-next';
 import { toast } from 'vue-sonner'
+import { Switch } from '@/components/ui/switch';
 
 
 const breadcrumbs: BreadcrumbItem[] = [
