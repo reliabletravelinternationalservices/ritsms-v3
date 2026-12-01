@@ -42,45 +42,48 @@ FROM php:8.4.27-fpm-alpine AS app
 
 WORKDIR /var/www/html
 
-
-# System dependencies and PHP extension build dependencies
+# Runtime dependencies
 RUN apk add --no-cache \
-        bash \
-        curl \
-        icu-libs \
-        libpng \
-        libjpeg-turbo \
-        freetype \
-        libzip \
-        oniguruma \
-        libstdc++ \
-    && apk add --no-cache --virtual .build-deps \
-        $PHPIZE_DEPS \
-        icu-dev \
-        libpng-dev \
-        libjpeg-turbo-dev \
-        freetype-dev \
-        libzip-dev \
-        oniguruma-dev \
-        linux-headers
+    bash \
+    curl \
+    icu-libs \
+    libpng \
+    libjpeg-turbo \
+    freetype \
+    libwebp \
+    libzip \
+    oniguruma \
+    libstdc++
 
-# PHP extensions
+# PHP extension build dependencies
+RUN apk add --no-cache --virtual .build-deps \
+    $PHPIZE_DEPS \
+    icu-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    libwebp-dev \
+    libzip-dev \
+    oniguruma-dev \
+    linux-headers
+
+# PHP extensions with WebP support
 RUN docker-php-ext-configure gd \
-        --with-freetype \
-        --with-jpeg \
+    --with-freetype \
+    --with-jpeg \
+    --with-webp \
     && docker-php-ext-install -j"$(nproc)" \
-        bcmath \
-        exif \
-        gd \
-        intl \
-        mbstring \
-        opcache \
-        pcntl \
-        pdo_mysql \
-        sockets \
-        zip \
+    bcmath \
+    exif \
+    gd \
+    intl \
+    mbstring \
+    opcache \
+    pcntl \
+    pdo_mysql \
+    sockets \
+    zip \
     && apk del .build-deps
-
 
 # Composer binary
 COPY --from=composer /usr/bin/composer /usr/bin/composer
@@ -88,13 +91,13 @@ COPY --from=composer /usr/bin/composer /usr/bin/composer
 # Laravel application
 COPY . .
 
-# Verify HTTPS configuration is included in the image
+# Verify HTTPS configuration
 RUN grep -n "forceScheme" app/Providers/AppServiceProvider.php
 
-# Replace any Windows-created storage symlink
+# Replace Windows-created storage symlink
 RUN rm -f public/storage \
     && ln -s ../storage/app/public public/storage
-    
+
 # Composer dependencies
 COPY --from=composer /app/vendor ./vendor
 
@@ -107,30 +110,26 @@ COPY --from=frontend /app/public/build ./public/build
 # Inertia SSR assets
 COPY --from=frontend /app/bootstrap/ssr ./bootstrap/ssr
 
-# Node.js 22 runtime for Inertia SSR
+# Node.js 22 runtime
 COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
 
-# Frontend dependencies required by the SSR bundle
+# Frontend dependencies for SSR
 COPY --from=frontend /app/node_modules ./node_modules
 
-
-# Production Laravel configuration
+# Laravel writable directories
 RUN mkdir -p \
-        storage/framework/cache/data \
-        storage/framework/sessions \
-        storage/framework/views \
-        storage/logs \
-        bootstrap/cache \
-    && chown -R www-data:www-data \
-        storage \
-        bootstrap/cache \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-
-# PHP-FPM
 EXPOSE 9000
 
 CMD ["php-fpm"]
+
 
 
 # ==========================================================
