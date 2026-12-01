@@ -8,6 +8,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\ImageManager;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class DestinationRepository
 {
@@ -64,10 +68,10 @@ class DestinationRepository
     public function getDestinctCountries()
     {
         return Destination::with(['locations', 'locations.image', 'image'])
-        ->orderBy('updated_at', 'desc')
-        ->get()
-        ->unique('country')
-        ->pluck('country');
+            ->orderBy('updated_at', 'desc')
+            ->get()
+            ->unique('country')
+            ->pluck('country');
     }
 
 
@@ -75,10 +79,10 @@ class DestinationRepository
     public function getDestinationDistinctByCountry()
     {
         return Destination::with(['locations', 'locations.image', 'image'])
-        ->orderBy('updated_at', 'desc')
-        ->get()
-        ->unique('country')
-        ->values();
+            ->orderBy('updated_at', 'desc')
+            ->get()
+            ->unique('country')
+            ->values();
     }
 
 
@@ -88,21 +92,50 @@ class DestinationRepository
 
         $file = $data['image'];
 
-        $folderPath = "upload/destination/{$id}";
-        $path = $file->store($folderPath, 'public');
+        // Initialize image manager
+        $manager = new ImageManager(new Driver());
 
-        return DB::transaction(function () use ($destination, $path, $file, $id) {
+        // Decode uploaded image
+        $processedImage = $manager->decode($file->getPathname());
+
+        // Resize while preserving aspect ratio
+        $processedImage->scaleDown(width: 2000);
+
+        // Encode as WebP
+        $encodedImage = $processedImage->encode(
+            new WebpEncoder(quality: 80)
+        );
+
+        // Generate unique filename
+        $filename = Str::uuid() . '.webp';
+
+        // Storage path
+        $path = "upload/destination/{$id}/{$filename}";
+
+        return DB::transaction(function () use (
+            $destination,
+            $file,
+            $id,
+            $path,
+            $filename,
+            $encodedImage
+        ) {
+            Storage::disk('public')->put($path, (string) $encodedImage);
+
             return Media::create([
                 'mediable_id' => $id,
                 'mediable_type' => $destination->getMorphClass(),
-                'file_name' => $file->getClientOriginalName(),
+                'file_name' => $filename,
                 'file_path' => $path,
-                'alt_text' => $file->getClientOriginalName(),
-                'url' => Storage::url($path),
+                'alt_text' => pathinfo(
+                    $file->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                ),
+                'url' => Storage::disk('public')->url($path),
                 'disk' => 'public',
                 'type' => 'image',
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
+                'mime_type' => 'image/webp',
+                'size' => strlen((string) $encodedImage),
                 'order_number' => 1,
                 'is_primary' => false,
             ]);
@@ -115,42 +148,77 @@ class DestinationRepository
         $destination = Destination::findOrFail($id);
         $file = $data['image'];
 
-        return DB::transaction(function () use ($destination, $file, $id) {
+        // Initialize image manager
+        $manager = new ImageManager(new Driver());
+
+        // Decode uploaded image
+        $processedImage = $manager->decode($file->getPathname());
+
+        // Resize while preserving aspect ratio
+        $processedImage->scaleDown(width: 2000);
+
+        // Encode as WebP
+        $encodedImage = $processedImage->encode(
+            new WebpEncoder(quality: 80)
+        );
+
+        // Generate unique filename
+        $filename = Str::uuid() . '.webp';
+
+        // Storage path
+        $path = "upload/destination/{$id}/{$filename}";
+
+        return DB::transaction(function () use (
+            $destination,
+            $file,
+            $id,
+            $path,
+            $filename,
+            $encodedImage
+        ) {
             $media = Media::where('mediable_id', $id)
-                ->where('mediable_type', Destination::class)
+                ->where('mediable_type', $destination->getMorphClass())
                 ->first();
 
-            if ($media) {
-                Storage::disk($media->disk ?: 'public')->delete($media->file_path);
-            }
+            // Store new image
+            Storage::disk('public')->put($path, (string) $encodedImage);
 
-            $folderPath = "upload/destination/{$id}";
-            $path = $file->store($folderPath, 'public');
-
+            // Delete old image after storing new one
             if ($media) {
-                return $media->update([
-                    'file_name' => $file->getClientOriginalName(),
+                Storage::disk($media->disk ?: 'public')
+                    ->delete($media->file_path);
+
+                $media->update([
+                    'file_name' => $filename,
                     'file_path' => $path,
-                    'alt_text' => $file->getClientOriginalName(),
-                    'url' => Storage::url($path),
+                    'alt_text' => pathinfo(
+                        $file->getClientOriginalName(),
+                        PATHINFO_FILENAME
+                    ),
+                    'url' => Storage::disk('public')->url($path),
                     'disk' => 'public',
                     'type' => 'image',
-                    'mime_type' => $file->getMimeType(),
-                    'size' => $file->getSize(),
+                    'mime_type' => 'image/webp',
+                    'size' => strlen((string) $encodedImage),
                 ]);
+
+                return $media->refresh();
             }
 
             return Media::create([
                 'mediable_id' => $id,
                 'mediable_type' => $destination->getMorphClass(),
-                'file_name' => $file->getClientOriginalName(),
+                'file_name' => $filename,
                 'file_path' => $path,
-                'alt_text' => $file->getClientOriginalName(),
-                'url' => Storage::url($path),
+                'alt_text' => pathinfo(
+                    $file->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                ),
+                'url' => Storage::disk('public')->url($path),
                 'disk' => 'public',
                 'type' => 'image',
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
+                'mime_type' => 'image/webp',
+                'size' => strlen((string) $encodedImage),
                 'order_number' => 1,
                 'is_primary' => false,
             ]);
@@ -188,4 +256,3 @@ class DestinationRepository
         ];
     }
 }
-
