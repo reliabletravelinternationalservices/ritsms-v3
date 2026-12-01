@@ -18,6 +18,13 @@ import MotionWrapper from '@/components/ui/MotionWrapper.vue';
 // CONSTANTS
 import { SECTION_DELAYS } from './constants';
 import ClientImages from './section/ClientImages.vue';
+import { ImageProps } from '../home/types.js';
+
+interface Props{
+    clientImages: Record<string, ImageProps[]>;
+}
+
+defineProps<Props>();
 
 </script>
 
@@ -34,7 +41,7 @@ import ClientImages from './section/ClientImages.vue';
             <AgencyVideo />
         </MotionWrapper>
         <MotionWrapper :delay="SECTION_DELAYS.video">
-            <ClientImages />
+            <ClientImages :clientImages="clientImages" />
         </MotionWrapper>
         <MotionWrapper :delay="SECTION_DELAYS.partner">
             <PartnerAgency />

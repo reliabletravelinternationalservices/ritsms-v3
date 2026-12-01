@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { ImageItem, imageViewer } from '@/lib/imageViewer';
-import { CLIENT_IMAGES } from '../constants';
+import client1 from '@/assets/clients/client_1.webp';
+import client2 from '@/assets/clients/client_2.webp';
+import client3 from '@/assets/clients/client_3.webp';
 
-
-const images = CLIENT_IMAGES.map((image) => ({
-    url: image.src,
-    alt_text: image.alt,
-} as ImageItem));
-
-const openImageViewer = () => {
-    imageViewer.open(images);
-}
 </script>
 
 <template>
@@ -55,20 +47,20 @@ const openImageViewer = () => {
                 </div>
             </div>
 
-            <button @click="openImageViewer" type="button" class="w-full block text-left font-roboto">
+            <button type="button" class="w-full block text-left font-roboto">
                 <div class="w-full grid grid-cols-2 gap-1">
                     <div class="col-span-2">
-                        <img :src="images[0].url" class="object-cover h-48 md:h-full w-full" :alt="images[0].alt_text">
+                        <img :src="client1" class="object-cover h-48 md:h-full w-full" :alt="'Reliable International Client Travel Pictures'">
                     </div>
                     <div class="col-span-1">
-                        <img :src="images[1].url" class="object-cover h-32 md:h-full w-full" :alt="images[1].alt_text">
+                        <img :src="client2" class="object-cover h-32 md:h-full w-full" :alt="'Reliable International Client Travel Pictures'">
                     </div>
                     <div class="col-span-1 relative">
-                        <span class="absolute top-0 left-0 z-10 flex items-center justify-center w-full h-full text-[var(--primary-custom)]">
+                        <!-- <span class="absolute top-0 left-0 z-10 flex items-center justify-center w-full h-full text-[var(--primary-custom)]">
                             <span class="border-b border-[var(--primary-custom)] italic text-xs sm:text-sm">+{{ images.length - 3 }} images...</span>
                         </span>
-                        <span class="absolute top-0 left-0 w-full h-full bg-[var(--secondary-custom)] opacity-60"></span>
-                        <img :src="images[2].url" class="object-cover h-32 md:h-full w-full" :alt="images[2].alt_text">
+                        <span class="absolute top-0 left-0 w-full h-full bg-[var(--secondary-custom)] opacity-60"></span> -->
+                        <img :src="client3" class="object-cover h-32 md:h-full w-full" :alt="'Reliable International Client Travel Pictures'">
                     </div>
                 </div>
             </button>

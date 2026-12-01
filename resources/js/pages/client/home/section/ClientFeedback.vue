@@ -5,7 +5,16 @@ import ClientFeedbackCarousel from '@/components/ClientFeedbackCarousel.vue';
 import { Icon } from '@iconify/vue'
 
 // CONSTANTS`
-import { CLIENT_FEEDBACK } from '../constants';
+import { ImageProps } from '../types';
+
+interface Props{
+    clientFeedback: Record<string, ImageProps[]>;
+}
+
+
+
+defineProps<Props>();
+
 
 </script>
 
@@ -78,7 +87,7 @@ import { CLIENT_FEEDBACK } from '../constants';
 
                         <div class="px-0 py-2 sm:px-3 md:px-6">
                             <ClientFeedbackCarousel
-                                :feedbacks="CLIENT_FEEDBACK['2009_2024']"
+                                :feedbacks="clientFeedback['2009_2024']"
                             />
                         </div>
                     </section>
@@ -108,7 +117,7 @@ import { CLIENT_FEEDBACK } from '../constants';
 
                         <div class="px-0 py-2 sm:px-3 md:px-6">
                             <ClientFeedbackCarousel
-                                :feedbacks="CLIENT_FEEDBACK['2025_2026']"
+                                :feedbacks="clientFeedback['2025_2026']"
                             />
                         </div>
                     </section>

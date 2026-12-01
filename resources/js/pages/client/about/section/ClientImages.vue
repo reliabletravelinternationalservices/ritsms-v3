@@ -1,26 +1,20 @@
 
 <script setup lang="ts">
-import { ImageItem, imageViewer } from '@/lib/imageViewer';
-import { CLIENT_IMAGES } from '@/pages/client/home/constants'
-
-// Adjust these image paths to match your actual image assets.
-const clientHighlights = [
-    {
-        year: '2009-2025',
-        image: CLIENT_IMAGES[0]?.src,
-        alt: 'Reliable International Travel Services client travel highlights for 2026',
-    },
-]
+import ImageViewer from '@/components/ImageViewer.vue';
+import { ref } from 'vue';
+import { ImageProps } from '../../home/types';
 
 
-const images = CLIENT_IMAGES.map((image) => ({
-    url: image.src,
-    alt_text: image.alt,
-} as ImageItem));
-
-const openImageViewer = () => {
-    imageViewer.open(images);
+interface Props{
+    clientImages: Record<string, ImageProps[]>;
 }
+
+defineProps<Props>();
+
+
+const imageViewer = ref<InstanceType<typeof ImageViewer> | null>(null)
+
+
 
 
 </script>
@@ -52,16 +46,14 @@ const openImageViewer = () => {
             class="w-full max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 px-4 mt-8"
         >
             <article
-                v-for="highlight in clientHighlights"
-                :key="highlight.year"
                 class="group relative w-full overflow-hidden rounded-xl aspect-video bg-gray-100"
-                @click="openImageViewer"
+                @click="imageViewer?.open(0)"
             >
                 <!-- Destination / Travel Image -->
                 <img
-                    v-if="highlight.image"
-                    :src="highlight.image"
-                    :alt="highlight.alt"
+                    v-if="clientImages['2009_2025'] && clientImages['2009_2025'].length > 0"
+                    :src="clientImages['2009_2025'][0].src"
+                    :alt="clientImages['2009_2025'][0].alt"
                     class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     loading="lazy"
                     decoding="async"
@@ -79,10 +71,16 @@ const openImageViewer = () => {
                     </p>
 
                     <h3 class="text-2xl md:text-3xl font-bold text-white mt-1">
-                        {{ highlight.year }}
+                        2009-2025
                     </h3>
                 </div>
             </article>
         </div>
     </section>
+
+    <ImageViewer
+        ref="imageViewer"
+        :images="clientImages['2009_2025'] || []"
+        :show-index="true"
+    />
 </template>

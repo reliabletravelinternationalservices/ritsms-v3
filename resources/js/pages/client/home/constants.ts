@@ -47,20 +47,6 @@ export const HERO_CAROUSEL_IMAGES: ImageProps[] = Array.from(
     })
 );
 
-export const CLIENT_FEEDBACK: Record<string, ImageProps[]> = {
-    '2009_2024': Array.from({ length: 6 }, (_, index) => ({
-        id: index + 1,
-        alt: `Client feedback ${index + 1}`,
-        src: getImageUrl(`assets/feedbacks/19-24/review_${index + 1}.webp`),
-    })),
-
-    '2025_2026': Array.from({ length: 6 }, (_, index) => ({
-        id: index + 1,
-        alt: `Client feedback ${index + 1}`,
-        src: getImageUrl(`assets/feedbacks/25-26/review_${index + 1}.webp`),
-    })),
-};
-
 
 export const AGENCY_SERVICES: ServiceProps[] = [
     {

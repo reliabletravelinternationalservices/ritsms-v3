@@ -13,6 +13,17 @@ class AboutUsController extends Controller
     public function index()
     {
         $this->service->initializeRootPageSEO();
-        return Inertia::render('client/about/AboutUsPage');
+
+        $clientImages = [
+            '2009_2025' => collect(range(1, 15))
+                    ->map(fn ($index) => [
+                        'id' => $index,
+                        'alt' => 'Reliable International Client Travel Pictures',
+                        'src' => asset("storage/assets/clients/09-25/client_{$index}.webp"),
+                    ])
+                    ->values()
+        ];
+
+        return Inertia::render('client/about/AboutUsPage',  compact('clientImages'));
     }
 }

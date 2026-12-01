@@ -18,7 +18,24 @@ class LandingPageController extends Controller
     public function index()
     {
         $this->service->initializeSEO();
-        return Inertia::render('client/home/LandingPage');
+
+        $clientFeedback = [
+            '2009_2024' => collect(range(1, 6))
+                ->map(fn ($i) => [
+                    'id' => $i,
+                    'alt' => "Client feedback {$i}",
+                    'src' => asset("storage/assets/feedbacks/19-24/review_{$i}.webp"),
+                ])->values(),
+
+            '2025_2026' => collect(range(1, 6))
+                ->map(fn ($i) => [
+                    'id' => $i,
+                    'alt' => "Client feedback {$i}",
+                    'src' => asset("storage/assets/feedbacks/25-26/review_{$i}.webp"),
+                ])->values(),
+        ];
+
+        return Inertia::render('client/home/LandingPage', compact('clientFeedback'));
     }
 
 

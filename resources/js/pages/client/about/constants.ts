@@ -1,6 +1,3 @@
-import { getImageUrl } from "@/lib/utils";
-import { ImageProps } from "../home/types";
-
 
 export const SECTION_DELAYS = Object.freeze({
     rating: 0.05,
@@ -13,12 +10,3 @@ export const SECTION_DELAYS = Object.freeze({
     faq: 0.40, 
 });
 
-
-export const CLIENT_IMAGES: ImageProps[] = Array.from(
-    { length: 15 },
-    (_, index) => ({
-        id: index + 1,
-        alt: `Reliable International Client Travel Pictures`,
-        src: getImageUrl(`assets/clients/client_${index + 1}.webp`),
-    })
-);

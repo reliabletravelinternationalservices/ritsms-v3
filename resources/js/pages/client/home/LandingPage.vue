@@ -20,9 +20,14 @@ import ClientFeedback from './section/ClientFeedback.vue';
 import {
     LANDING_DELAYS,
 } from './constants';
+import { ImageProps } from './types.js';
+
+interface Props{
+    clientFeedback: Record<string, ImageProps[]>;
+}
 
 
-
+defineProps<Props>();
 </script>
 
 <template>
@@ -59,7 +64,7 @@ import {
         </MotionWrapper>
 
         <MotionWrapper :delay="LANDING_DELAYS.feedbackSection">
-            <ClientFeedback />
+            <ClientFeedback :clientFeedback="clientFeedback" />
         </MotionWrapper>
     </AppLayout>
 </template>
