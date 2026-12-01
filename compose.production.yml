@@ -11,9 +11,6 @@ services:
     env_file:
       - .env
     environment:
-      APP_ENV: production
-      APP_DEBUG: "false"
-      APP_URL: https://reliableinttravel.online
       DB_HOST: mysql
       DB_PORT: "3306"
       REDIS_HOST: redis
@@ -38,8 +35,14 @@ services:
       target: nginx
     image: rits-nginx:production
     restart: unless-stopped
-    expose:
-      - "80"
+
+    # FOR LOCAL TESTING, USE THE FOLLOWING PORTS MAPPING
+    ports:
+    - "8000:80"
+
+    # FOR PRODUCTION, USE THE FOLLOWING INSTEAD OF THE ABOVE PORTS MAPPING
+    # expose:
+    #   - "80"
     volumes:
       - uploads:/var/www/html/public/storage:ro
     depends_on:
