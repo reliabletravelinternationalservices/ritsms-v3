@@ -38,15 +38,6 @@ export const AGENCY_CONTACTS = Object.freeze({
     }
 })
 
-export const HERO_CAROUSEL_IMAGES: ImageProps[] = Array.from(
-    { length: 3 },
-    (_, index) => ({
-        id: index + 1,
-        src: getImageUrl(`assets/landing/carousel_${index + 1}.webp`),
-        alt: `Carousel Image ${index + 1}`,
-    })
-);
-
 
 export const AGENCY_SERVICES: ServiceProps[] = [
     {
