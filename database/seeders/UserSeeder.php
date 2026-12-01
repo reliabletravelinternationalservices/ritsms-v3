@@ -21,6 +21,7 @@ class UserSeeder extends Seeder
             'email' => 'reliabletravelinfo@gmail.com',
             'status' => 'active',
             'password' => bcrypt('reliable@password'),
+            'email_verified_at' => now(),
         ]);
     }
 }
