@@ -33,12 +33,12 @@ interface Props {
 const props = defineProps<Props>();
 
 const data = ref<Package[]>(props.packages);
-const destinationFilter = ref<string>('');
+const destinationFilter = ref<string>('all');
 const search = ref<string>('');
 
 // Custom filter function for destination
 const filteredByDestination = computed(() => {
-    if (!destinationFilter.value) return data.value;
+    if (!destinationFilter.value || destinationFilter.value === 'all') return data.value;
     
     return data.value.filter(pkg => {
         return pkg.destination === destinationFilter.value;
@@ -186,7 +186,7 @@ const table = useVueTable({
                             <SelectValue :placeholder="destinationFilter ? destinationFilter : 'All Countries'" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="">
+                            <SelectItem value="all">
                                 All Countries
                             </SelectItem>
                             <SelectItem

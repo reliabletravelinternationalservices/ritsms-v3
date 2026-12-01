@@ -65,7 +65,7 @@ const sampleNotifications : NotificationModel[] = [
                 </Breadcrumb>
             </template>
             <div class="ml-auto flex items-center">
-                <NotificationDropdown :notifications="sampleNotifications" />
+                <!-- <NotificationDropdown :notifications="sampleNotifications" /> -->
             </div>
         </div>
     </header>
