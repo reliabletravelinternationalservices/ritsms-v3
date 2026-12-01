@@ -9,6 +9,10 @@ use App\Models\PackageSchedule;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Encoders\WebpEncoder;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 class PackageRepository
 {
@@ -122,29 +126,49 @@ class PackageRepository
 
         $file = $data['image'];
 
-        $folderPath = "upload/package/{$id}";
-        $path = $file->store($folderPath, 'public');
+        $manager = new ImageManager(new Driver());
 
+        $image = $manager->decode($file->getPathname());
+
+        // Resize while preserving aspect ratio
+        $image->scaleDown(width: 2000);
+
+        // Encode as WebP
+        $encodedImage = $image->encode(
+            new WebpEncoder(quality: 80)
+        );
+        
+        // Generate unique filename
+        $filename = Str::uuid() . '.webp';
+
+        // Storage path
+        $path = "upload/package/{$id}/{$filename}";
+
+        // Store image
+        Storage::disk('public')->put($path, (string) $encodedImage);
+
+        // Get next order number
         $nextOrderNumber = Media::where('mediable_type', $package->getMorphClass())
             ->where('mediable_id', $id)
             ->max('order_number') + 1;
 
-        $media = Media::create([
+        return Media::create([
             'mediable_id' => $id,
             'mediable_type' => $package->getMorphClass(),
-            'file_name' => $file->getClientOriginalName(),
+            'file_name' => $filename,
             'file_path' => $path,
-            'alt_text' => $file->getClientOriginalName(),
-            'url' => Storage::url($path), // Clean alternative that resolves IDE method errors
-            'disk' => 'local',
+            'alt_text' => pathinfo(
+                $file->getClientOriginalName(),
+                PATHINFO_FILENAME
+            ),
+            'url' => Storage::disk('public')->url($path),
+            'disk' => 'public',
             'type' => 'image',
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
+            'mime_type' => 'image/webp',
+            'size' => strlen((string) $encodedImage),
             'order_number' => $nextOrderNumber,
             'is_primary' => false,
         ]);
-
-        return $media;
     }
 
     public function deletePackageImages(int $id, array $mediaIds): void

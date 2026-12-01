@@ -9,6 +9,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\ImageManager;
 
 class PackageGroupRepository
 {
@@ -137,20 +141,52 @@ class PackageGroupRepository
     {
         $morphClass = $this->model->getMorphClass();
         $file = $image['image'];
-        $path = $file->store('upload/package_group', 'public');
 
-        return DB::transaction(function () use ($groupID, $file, $path, $morphClass) {
+        // Initialize image manager
+        $manager = new ImageManager(new Driver());
+
+        // Decode uploaded image
+        $processedImage = $manager->decode($file->getPathname());
+
+        // Resize while preserving aspect ratio
+        $processedImage->scaleDown(width: 2000);
+
+        // Encode as WebP
+        $encodedImage = $processedImage->encode(
+            new WebpEncoder(quality: 80)
+        );
+
+        // Generate unique filename
+        $filename = Str::uuid() . '.webp';
+
+        // Storage path
+        $path = "upload/package_group/{$groupID}/{$filename}";
+
+        return DB::transaction(function () use (
+            $groupID,
+            $file,
+            $path,
+            $filename,
+            $encodedImage,
+            $morphClass
+        ) {
+            // Store processed image
+            Storage::disk('public')->put($path, (string) $encodedImage);
+
             return Media::create([
                 'mediable_id' => $groupID,
                 'mediable_type' => $morphClass,
-                'file_name' => $file->getClientOriginalName(),
+                'file_name' => $filename,
                 'file_path' => $path,
-                'alt_text' => $file->getClientOriginalName(),
-                'url' => Storage::url($path), // Clean alternative that resolves IDE method errors
-                'disk' => 'local',
+                'alt_text' => pathinfo(
+                    $file->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                ),
+                'url' => Storage::disk('public')->url($path),
+                'disk' => 'public',
                 'type' => 'image',
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
+                'mime_type' => 'image/webp',
+                'size' => strlen((string) $encodedImage),
                 'order_number' => 1,
                 'is_primary' => true,
             ]);
