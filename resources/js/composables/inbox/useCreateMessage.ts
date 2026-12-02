@@ -68,7 +68,7 @@ export function useCreateMessage() {
     const createTempMessage = (
         sender: User,
         message: string,
-        attachments: File[],
+        // attachments: File[],
     ): Message => ({
         id: generateTempMessageId(),
         client_id: generateClientId(),

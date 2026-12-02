@@ -2,13 +2,14 @@
 import type { HTMLAttributes } from 'vue';
 
 defineProps<{
-    class?: HTMLAttributes['class'];
+    className?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2000" zoomAndPan="magnify"
-        viewBox="0 0 1500 1499.999933" height="2000" preserveAspectRatio="xMidYMid meet" version="1.0" :class="class">
+        viewBox="0 0 1500 1499.999933" height="2000" preserveAspectRatio="xMidYMid meet" version="1.0"
+        :class="className">
         <defs />
         <g transform="matrix(1.196172, 0, 0, 1.196172, 0.00003335, -0.00002)">
             <image x="0" y="0" width="1254"
