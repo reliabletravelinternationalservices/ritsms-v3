@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getImageUrl } from '@/lib/utils'
 import { Country } from '@/types/country'
 import { Icon } from '@iconify/vue'
 
@@ -22,7 +21,7 @@ defineProps<Props>()
       <!-- Image -->
       <img
         v-if="country.image"
-        :src="getImageUrl(country.image.file_path)"
+        :src="country.image.url"
         :alt="country.image.alt_text || `${country.country} travel destination`"
         loading="lazy"
         class="h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-110 group-hover:brightness-75"

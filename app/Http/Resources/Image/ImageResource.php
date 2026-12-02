@@ -19,6 +19,7 @@ class ImageResource extends JsonResource
             'file_path' => $this->file_path,
             'file_name' => $this->file_name,
             'alt_text'  => $this->alt_text,
+            'url' => asset('storage/' . $this->file_path),
         ];
     }
 }
