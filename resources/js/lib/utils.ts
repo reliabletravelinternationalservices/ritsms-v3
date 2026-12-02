@@ -5,6 +5,12 @@ import { clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 import type { Destination } from '@/types/destination';
 import { Media } from "@/types/media-v2"
+import { formatDistanceToNowStrict } from 'date-fns';
+import { usePage } from "@inertiajs/vue3"
+import { SharedData } from "@/types"
+import { CursorPaginated } from "@/types/cursor/cursor-paginated"
+
+const page = usePage<SharedData>();
 const appUrl = import.meta.env.VITE_APP_URL
 
 export function cn(...inputs: ClassValue[]) {
@@ -410,3 +416,79 @@ export const formatTime = (time: string | null | undefined): string => {
 
     return time.slice(0, 5);
 }
+
+
+export function formatTimeAgo(date: Date | number | string): string {
+
+  const parsedDate = typeof date === 'string' ? new Date(date) : date;
+
+  if (parsedDate instanceof Date && isNaN(parsedDate.getTime())) {
+    return 'unknown';
+  }
+
+  const verbose = formatDistanceToNowStrict(parsedDate);
+
+  return verbose
+    .replace(/ years?/, 'y')
+    .replace(/ months?/, 'mo')
+    .replace(/ weeks?/, 'w')
+    .replace(/ days?/, 'd')
+    .replace(/ hours?/, 'h')
+    .replace(/ minutes?/, 'm')
+    .replace(/ seconds?/, 's');
+}
+
+
+export const getAuthUser = ()=> page.props.auth.user;
+
+
+export const getFirstName = (value: string): string => {
+    return value.trim().split(' ')[0];
+};
+
+export function formatTimestamp(timestamp: string | number | Date): string {
+    const date = new Date(timestamp)
+
+    if (isNaN(date.getTime())) return ""
+
+    return date
+        .toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+        })
+        .replace(/\s/g, "")
+        .toUpperCase()
+}
+
+export const generateTempMessageId = (): number => {
+    return -Date.now() * 1000 - Math.floor(Math.random() * 1000);
+};
+
+export const generateClientId = (): string => {
+    return `${Date.now()}${Math.floor(Math.random() * 1000000)}`;
+};
+
+export const isRequestCanceled = (error: any) =>{
+    return error?.name === "CanceledError" || error?.code === "ERR_CANCELED";
+}
+
+export const isSameRequestAbort=(
+    firstController?: AbortController | null, 
+    secondController?: AbortController | null
+)=>{
+    return firstController === secondController;
+}
+
+
+export const isLoading=(value:boolean)=>{
+    return value === true;
+}
+
+export const updatePagination = <T>(
+    target: CursorPaginated<T>,
+    response: CursorPaginated<T>
+) => {
+    target.next_cursor = response.next_cursor;
+    target.prev_cursor = response.prev_cursor;
+};
