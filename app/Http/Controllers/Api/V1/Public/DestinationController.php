@@ -41,7 +41,7 @@ class DestinationController extends Controller
                     'data' => [],
                 ], 404);
             }
-
+                
             return DestinationResource::collection($data)->additional([
                 'success' => true,
                 'message' => 'Countries retrieved successfully.',

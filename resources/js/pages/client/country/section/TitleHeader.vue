@@ -1,11 +1,12 @@
 <script setup lang="ts">
 
 // COMPONENTS
-import { Icon } from '@iconify/vue';
 
 // TYPES
 import { TitleHeaderProps } from '../types';
 defineProps<TitleHeaderProps>();
+
+import inboundImage from '@/assets/others/outbound_image.webp';
 </script>
 
 <template>
@@ -13,15 +14,14 @@ defineProps<TitleHeaderProps>();
     
     <div class="absolute inset-0 w-full h-full z-0">
       <img 
-        v-if="image" 
-        :src="image" 
+        :src="inboundImage" 
         alt="Service country banner" 
         class="w-full h-full object-cover object-center"
         loading="eager"
       />
-      <div v-else class="w-full h-full bg-slate-200 flex items-center justify-center">
+      <!-- <div v-else class="w-full h-full bg-slate-200 flex items-center justify-center">
         <Icon icon="lucide:image-off" class="w-12 h-12 text-slate-400" />
-      </div>
+      </div> -->
     </div>
 
     <div class="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/50 to-black/30 flex items-center justify-center px-4 sm:px-6 md:px-8">

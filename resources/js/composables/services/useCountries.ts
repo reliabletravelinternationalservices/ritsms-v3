@@ -46,7 +46,6 @@ export function useCountry() {
             } else {
                 countries.value = response.data
             }
-
             loaded.value = true
         } catch (err: any) {
             error.value =

@@ -19,7 +19,7 @@ class DestinationResource extends JsonResource
             'id'              => $this->id,
             'slug'            => $this->slug,
             'country'         => $this->country,
-            'tag'              => $this->tag,
+            'tag'             => $this->tag,
             'locations_count' => $this->locations_count,
 
             'image' => ImageResource::make($this->whenLoaded('image')),

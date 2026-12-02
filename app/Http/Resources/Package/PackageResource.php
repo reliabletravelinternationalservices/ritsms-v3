@@ -25,7 +25,7 @@ class PackageResource extends JsonResource
             'tag' => $this->tag,
             'slug' => $this->slug,
 
-            'primary_image' => ImageResource::make($this->primary_image),
+            'primary_image' => ImageResource::make($this->whenLoaded('primaryImage')),
         ];
     }
 }

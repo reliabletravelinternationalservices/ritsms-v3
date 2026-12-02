@@ -15,10 +15,10 @@ class ImageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'        => $this->image->id,
-            'file_path' => $this->image->file_path,
-            'file_name' => $this->image->file_name,
-            'alt_text'  => $this->image->alt_text,
+            'id' => $this->id,
+            'file_path' => $this->file_path,
+            'file_name' => $this->file_name,
+            'alt_text'  => $this->alt_text,
         ];
     }
 }
