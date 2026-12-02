@@ -17,7 +17,7 @@
                     <tr>
                         <td style="background-color: #18181b; padding: 32px 24px; text-align: center;">
                             <img
-                                src="{{ asset('storage/upload/agency/logo.png') }}"
+                                src="{{ asset('storage/assets/logos/logo.webp') }}"
                                 alt="Travel Logo"
                                 style="display: block; margin: 0 auto 16px auto; max-width: 140px;"
                             >
