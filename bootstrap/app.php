@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Accept only your application domains.
         $middleware->trustHosts(
-            at: [
+            at: fn () => [
                 '^' . preg_quote(config('domain.public'), '/') . '$',
                 '^' . preg_quote(config('domain.admin'), '/') . '$',
             ],
