@@ -1,14 +1,18 @@
 <?php
 
+use App\Enums\User\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 test('client login redirects with success flash for the auth modal', function () {
-    $user = User::factory()->create([
+    $user = User::create([
+        'display_name' => 'Test Client',
         'email' => 'client@example.com',
         'password' => bcrypt('password'),
+        'role' => Role::CLIENT,
+        'is_active' => true,
     ]);
 
     $response = $this->post(route('client.auth.login.store'), [
