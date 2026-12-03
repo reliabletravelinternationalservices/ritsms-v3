@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client\Auth;
 
+use App\Enums\Flash\Type;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,10 +16,6 @@ class LogoutController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('client.landing')->with('flash', [
-            'message' => 'Goodbye!',
-            'type' => 'logout',
-        ]);
+        return to_route('client.auth.login.index')->with('flash', Type::LOGOUT->withMessage());
     }
 }
-

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client\Auth;
 
+use App\Enums\Flash\Type;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Auth\LoginRequest;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ use Inertia\Inertia;
 
 class LoginController extends Controller
 {
-    public function login()
+    public function index()
     {
         return Inertia::render('client/auth/Login');
     }
@@ -18,16 +19,10 @@ class LoginController extends Controller
 
     public function store(LoginRequest $request)
     {
-        $validatedData = $request->validated();
-
-        $remember = $validatedData['remember'] ?? false;
 
         if (!Auth::guard('web')->attempt(
-            [
-                'email' => $validatedData['email'],
-                'password' => $validatedData['password'],
-            ],
-            $remember
+            $request->only('email', 'password'),
+            $request->boolean('remember') ?? false
         )) {
             return back()->withErrors([
                 'email' => 'The email or password is incorrect.',
@@ -36,9 +31,6 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('client.landing')->with('flash', [
-            'message' => 'Welcome back!',
-            'type' => 'login',
-        ]);
+        return to_route('client.landing')->with('flash', Type::LOGIN->withMessage());
     }
 }

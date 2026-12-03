@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client\Auth;
 
+use App\Enums\Flash\Type;
 use App\Enums\User\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Auth\SignupRequest;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
 
 class SignupController extends Controller
 {
-    public function signup()
+    public function index()
     {
         return  Inertia::render('client/auth/Signup');
     }
@@ -34,9 +35,6 @@ class SignupController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('client.landing')->with('flash', [
-            'message' => 'Welcome our client!',
-            'type' => 'register',
-        ]);
+        return redirect()->route('client.landing')->with('flash', Type::REGISTER->withMessage());
     }
 }

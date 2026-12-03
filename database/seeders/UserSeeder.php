@@ -17,7 +17,6 @@ class UserSeeder extends Seeder
         $userData = [
             [
                 'id' => 1,
-                'code' => 'ADM-20260421-02445',
                 'display_name' => 'Reliable Claire',
                 'is_active' => true,
                 'email' => 'reliabletravelinfo@gmail.com',

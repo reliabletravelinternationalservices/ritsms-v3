@@ -26,22 +26,6 @@ Route::name('client.')->group(function () {
 
     Route::get('/', [LandingPageController::class, 'index'])->name('landing');
 
-    Route::prefix('auth')->group(function () {
-        Route::controller(LoginController::class)->group(function () {
-            Route::get('/login', 'login')->name('login');
-            Route::post('login/store', 'store')->name('login.store');
-        });
-
-        Route::controller(SignupController::class)->group(function () {
-            Route::get('/signup', 'signup')->name('signup');
-            Route::post('signup/store', 'store')->name('signup.store');
-        });
-
-        Route::controller(LogoutController::class)->group(function () {
-            Route::get('/logout', 'logout')->name('logout');
-        });
-
-    });
 
     // Route::middleware('clientAuth')->group(function () {
     //     Route::prefix('inbox')->group(function () {

@@ -7,7 +7,7 @@ import MotionWrapper from '@/components/ui/MotionWrapper.vue';
 import CarouselSection from '@/pages/client/home/section/ImageCarousel.vue';
 
 // SECTIONS
-import  DestinationCarousel from './section/DestinationCarousel.vue';
+import DestinationCarousel from './section/DestinationCarousel.vue';
 import InboundPackageCarousel from './section/InboundPackageCarousel.vue';
 import OutboundPackageCarousel from './section/OutboundPackageCarousel.vue';
 import AgencyServices from './section/AgencyServices.vue';
@@ -20,12 +20,31 @@ import ClientFeedback from './section/ClientFeedback.vue';
 import {
     LANDING_DELAYS,
 } from './constants';
+import SEOHead from '@/components/head/SEOHead.vue';
 
+
+const seoSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'TravelAgency',
+    name: 'Reliable International Travel Services',
+    url: 'https://reliabletravelph.com',
+    image: 'https://reliabletravelph.com/storage/upload/agency/logo.png',
+    areaServed: 'Philippines',
+    priceRange: '$$',
+    sameAs: [
+        'https://www.facebook.com/reliableinternationaltravelservices',
+        'https://www.instagram.com/reliabletravelph/',
+        'https://www.tiktok.com/@reliabletravelph',
+        'https://www.youtube.com/@reliabletravelservices',
+    ],
+};
 
 </script>
 
 <template>
-
+    <SEOHead title="Discover the world with us"
+        description="Reliable International Travel Services is a trusted travel agency in the Philippines, offering inbound and outbound travel packages, destination tours, and exceptional customer service."
+        :schema="seoSchema" />
     <AppLayout>
         <CarouselSection />
 
@@ -34,7 +53,7 @@ import {
         </MotionWrapper>
 
         <MotionWrapper :delay="LANDING_DELAYS.inboundSection">
-            <InboundPackageCarousel  />
+            <InboundPackageCarousel />
         </MotionWrapper>
 
         <MotionWrapper :delay="LANDING_DELAYS.outboundSection">

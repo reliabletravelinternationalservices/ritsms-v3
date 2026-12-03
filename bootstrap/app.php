@@ -13,12 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
-
-        then: function () {
-            Route::middleware(['web'])
-                ->domain(config('app.admin_domain'))
-                ->group(base_path('routes/admin.php'));
-        },
     )
     ->withMiddleware(function (Middleware $middleware) {
 
@@ -33,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Accept only your application domains.
         $middleware->trustHosts(
-            at: fn () => [
+            at: fn() => [
                 '^' . preg_quote(config('domain.public'), '/') . '$',
                 '^' . preg_quote(config('domain.admin'), '/') . '$',
             ],
@@ -45,6 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
         $middleware->alias([
+            'ensureAuthClient' => \App\Http\Middleware\Client\EnsureAuthenticated::class,
+            'ensureNotAuthClient' => \App\Http\Middleware\Client\EnsureNotAuthenticated::class,
             'adminAuth' => \App\Http\Middleware\Admin\AuthAdmin::class,
             'guestUser' => \App\Http\Middleware\Admin\GuestUser::class,
             'accountAccess' => \App\Http\Middleware\Admin\AccountAccess::class,
