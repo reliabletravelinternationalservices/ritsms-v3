@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Flash\Type;
 use App\Enums\User\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,10 +24,7 @@ test('client login redirects with success flash for the auth modal', function ()
 
     $response
         ->assertRedirect(route('client.landing'))
-        ->assertSessionHas('flash', [
-            'message' => 'Welcome back!',
-            'type' => 'success',
-        ]);
+        ->assertSessionHas('flash', Type::LOGIN->withMessage());
 
     $this->assertAuthenticatedAs($user, 'web');
 });
