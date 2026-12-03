@@ -3,10 +3,13 @@ import { Icon } from '@iconify/vue';
 import { ref } from 'vue';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import Button from './ui/button/Button.vue';
-import { cn } from '@/lib/utils';
+import { cn, getAuthUser } from '@/lib/utils';
 import { route } from 'ziggy-js'
 import AppLogoIcon from './AppLogoIcon.vue';
+import ProfileMenu from './profile/ProfileMenu.vue';
+import LoginButton from './button/LoginButton.vue';
 
+const user = getAuthUser();
 
 const isMobileMenuOpen = ref(false);
 const isMobilePackagesOpen = ref(false);
@@ -17,7 +20,7 @@ const isMobilePackagesOpen = ref(false);
         class="w-full p-4 md:p-2 bg-[var(--primary-custom)] text-[var(--secondary-custom)] sticky top-0 z-20 shadow-md">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
             <a :href="route('client.landing')" aria-label="Reliable International Travel Services home">
-                 <AppLogoIcon class="bg-black text-black size-10 fill-current" />
+                <AppLogoIcon class="bg-black text-black size-10 fill-current" />
             </a>
 
             <nav class="hidden md:flex space-x-6 text-xs font-normal font-roboto text-[var(--muted-custom)]">
@@ -36,8 +39,8 @@ const isMobilePackagesOpen = ref(false);
                     <MenuItems
                         class="absolute right-0 mt-2 w-48 bg-white text-black rounded shadow-lg ring-1 ring-black/5 focus:outline-none">
                         <MenuItem v-slot="{ active }">
-                            <a :href="route('client.inbound')" 
-                            :class="cn('block px-4 py-2 text-sm', { 'bg-[var(--primary-custom)] text-[var(--tertiary-custom)]': route().current('client.inbound') || active })">
+                            <a :href="route('client.inbound')"
+                                :class="cn('block px-4 py-2 text-sm', { 'bg-[var(--primary-custom)] text-[var(--tertiary-custom)]': route().current('client.inbound') || active })">
                                 Inbound Packages</a>
                         </MenuItem>
                         <MenuItem v-slot="{ active }">
@@ -62,13 +65,8 @@ const isMobilePackagesOpen = ref(false);
             </nav>
 
             <div class="hidden md:flex items-center">
-                <a href="#" aria-label="Open account portal">
-                    <button
-                        class="flex items-center gap-2 px-4 py-4 text-[var(--muted-custom)] h-8 border-2 border-[var(--muted-custom)] hover:text-[var(--tertiary-custom)] hover:border-[var(--tertiary-custom)] ease-in duration-75">
-                        <span class="font-roboto text-xs md:text-sm">Account</span>
-                        <Icon icon="lucide:key-round" width="20" height="20" />
-                    </button>
-                </a>
+                <ProfileMenu v-if="user" :user="user" />
+                <LoginButton v-else />
             </div>
 
             <button @click="isMobileMenuOpen = !isMobileMenuOpen; if (!isMobileMenuOpen) isMobilePackagesOpen = false"
@@ -82,12 +80,10 @@ const isMobilePackagesOpen = ref(false);
         <Transition name="fade-slide">
             <div v-if="isMobileMenuOpen"
                 class="md:hidden bg-[var(--primary-custom)] border-t border-[var(--shadow-custom)] p-4 space-y-4 flex flex-col">
-                <a :href="route('client.landing')" 
-                    :class="cn('font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75', { 'text-[var(--tertiary-custom)]': route().current('client.landing') })"
-                    >Home</a>
+                <a :href="route('client.landing')"
+                    :class="cn('font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75', { 'text-[var(--tertiary-custom)]': route().current('client.landing') })">Home</a>
                 <a :href="route('client.destination')"
-                    :class="cn('font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75', { 'text-[var(--tertiary-custom)]': route().current('client.destination') })"
-                    >Destinations</a>
+                    :class="cn('font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75', { 'text-[var(--tertiary-custom)]': route().current('client.destination') })">Destinations</a>
                 <div class="pt-2">
                     <button type="button" @click="isMobilePackagesOpen = !isMobilePackagesOpen"
                         class="flex w-full items-center justify-between text-left font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] transition-colors duration-150">
@@ -118,13 +114,39 @@ const isMobilePackagesOpen = ref(false);
                     :class="cn('text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75', { 'text-[var(--tertiary-custom)]': route().current('client.about') })">
                     About us
                 </a>
+
                 <hr class="border-[var(--shadow-custom)]" />
-                <a href="#">
+                <!-- Guest -->
+                <a v-if="!user" :href="route('client.auth.login.index')">
                     <Button class="w-full text-[var(--muted-custom)] border-2 border-[var(--muted-custom)]">
                         <span>Login</span>
+
                         <Icon icon="material-symbols:login" width="20" height="20" />
                     </Button>
                 </a>
+
+                <!-- Authenticated Client -->
+                <div v-else class="flex flex-col gap-3">
+                    <a href="#" :class="cn(
+                        'flex items-center gap-3 font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75',
+                        {
+                            'text-[var(--tertiary-custom)]':
+                                // route().current('client.profile'),
+                                false
+                        },
+                    )">
+                        <Icon icon="lucide:user-round" width="20" height="20" />
+
+                        <span>Profile</span>
+                    </a>
+
+                    <a :href="route('client.auth.logout.store')"
+                        class="flex items-center gap-3 font-medium text-[var(--muted-custom)] hover:text-[var(--secondary-custom)] duration-75">
+                        <Icon icon="lucide:log-out" width="20" height="20" />
+
+                        <span>Logout</span>
+                    </a>
+                </div>
             </div>
         </Transition>
     </header>

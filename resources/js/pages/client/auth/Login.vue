@@ -27,36 +27,30 @@ const form = useForm<Form>({
     remember: false,
 });
 
-    const submit = () => {
-        form.post(route('client.login.store'), {
-            onFinish: () => {
-                form.reset('password')
-            },
-        })
-    }
+const submit = () => {
+    form.post(route('client.auth.login.store'), {
+        onFinish: () => {
+            form.reset('password')
+        },
+    })
+}
 </script>
 
 <template>
     <AppLayout>
+
         <Head title="Login" />
         <div class="min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-[3fr_2fr]">
 
             <!-- IMAGE -->
             <div class="hidden lg:block relative w-full h-full min-h-[calc(100vh-4rem)]">
-                <img
-                    :src="getImageUrl('upload/agency/auth_bg.jpg')"
-                    alt="Reliable International Travel Services"
-                    class="absolute inset-0 w-full h-full object-cover"
-                />
+                <img :src="getImageUrl('upload/agency/auth_bg.jpg')" alt="Reliable International Travel Services"
+                    class="absolute inset-0 w-full h-full object-cover" />
             </div>
 
             <!-- LOGIN -->
-            <div
-                class="w-full min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-10"
-            >
-                <div
-                    class="w-full max-w-md p-5 sm:p-8"
-                >
+            <div class="w-full min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
+                <div class="w-full max-w-md p-5 sm:p-8">
 
                     <!-- LOGO -->
                     <div class="flex flex-col items-center gap-2 mb-6">
@@ -77,21 +71,12 @@ const form = useForm<Form>({
                                     Email address
                                 </Label>
 
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    autofocus
-                                    tabindex="1"
-                                    autocomplete="email"
-                                    v-model="form.email"
-                                    placeholder="example@mail.com"
-                                    class="w-full bg-[var(--primary-custom)]
+                                <Input id="email" type="email" required autofocus tabindex="1" autocomplete="email"
+                                    v-model="form.email" placeholder="example@mail.com" class="w-full bg-[var(--primary-custom)]
                                         focus:outline-none
                                         border border-[var(--muted-custom)]
                                         text-sm md:text-base
-                                        rounded-none"
-                                />
+                                        rounded-none" />
 
                                 <InputError :message="form.errors.email" />
                             </div>
@@ -103,56 +88,35 @@ const form = useForm<Form>({
                                         Password
                                     </Label>
 
-                                    <TextLink
-                                        href="#"
-                                        class="text-xs sm:text-sm text-zinc-600 whitespace-nowrap"
-                                        :tabindex="5"
-                                    >
+                                    <TextLink href="#" class="text-xs sm:text-sm text-zinc-600 whitespace-nowrap"
+                                        :tabindex="5">
                                         Forgot password?
                                     </TextLink>
                                 </div>
 
-                                <PasswordInput
-                                    id="password"
-                                    required
-                                    tabindex="2"
-                                    autocomplete="current-password"
-                                    v-model="form.password"
-                                    placeholder="Password"
-                                    icon-class="text-zinc-400 hover:text-zinc-300"
-                                    class="w-full bg-[var(--primary-custom)]
+                                <PasswordInput id="password" required tabindex="2" autocomplete="current-password"
+                                    v-model="form.password" placeholder="Password"
+                                    icon-class="text-zinc-400 hover:text-zinc-300" class="w-full bg-[var(--primary-custom)]
                                         focus:outline-none
                                         border border-[var(--muted-custom)]
                                         text-sm md:text-base
-                                        rounded-none"
-                                />
+                                        rounded-none" />
 
                                 <InputError :message="form.errors.password" />
                             </div>
 
                             <!-- REMEMBER -->
-                            <div
-                                class="flex items-center justify-between"
-                                tabindex="3"
-                            >
-                                <Label
-                                    for="remember"
-                                    class="flex items-center gap-3 cursor-pointer"
-                                >
-                                    <Checkbox
-                                        id="remember"
-                                        v-model="form.remember"
-                                        @update:checked="(value) => form.remember = value"
-                                        tabindex="4"
-                                        class="bg-[rgb(var(--app-color-background))]
+                            <div class="flex items-center justify-between" tabindex="3">
+                                <Label for="remember" class="flex items-center gap-3 cursor-pointer">
+                                    <Checkbox id="remember" v-model="form.remember"
+                                        @update:checked="(value) => form.remember = value" tabindex="4" class="bg-[rgb(var(--app-color-background))]
                                             data-[state=checked]:text-background
                                             data-[state=checked]:border-[rgb(var(--app-color-primary))]
                                             data-[state=checked]:bg-[rgb(var(--app-color-primary))]
                                             dark:bg-[rgb(var(--app-color-background))]
                                             dark:data-[state=checked]:text-background
                                             dark:data-[state=checked]:border-[rgb(var(--app-color-primary))]
-                                            dark:data-[state=checked]:bg-[rgb(var(--app-color-primary))]"
-                                    />
+                                            dark:data-[state=checked]:bg-[rgb(var(--app-color-primary))]" />
 
                                     <span class="text-sm">
                                         Remember me
@@ -161,20 +125,13 @@ const form = useForm<Form>({
                             </div>
 
                             <!-- LOGIN BUTTON -->
-                            <Button
-                                type="submit"
-                                :disabled="form.processing"
-                                class="w-full bg-[var(--secondary-custom)]
+                            <Button type="submit" :disabled="form.processing" class="w-full bg-[var(--secondary-custom)]
                                     text-[var(--primary-custom)]
                                     py-2 px-4
                                     hover:bg-[var(--tertiary-custom)]
                                     duration-75 ease-in
-                                    rounded-none"
-                            >
-                                <LoaderCircle
-                                    v-if="form.processing"
-                                    class="h-4 w-4 animate-spin"
-                                />
+                                    rounded-none">
+                                <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
 
                                 Login
                             </Button>
@@ -183,14 +140,10 @@ const form = useForm<Form>({
 
                     <!-- SIGNUP -->
                     <div
-                        class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-6 text-xs sm:text-sm text-zinc-600"
-                    >
+                        class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-6 text-xs sm:text-sm text-zinc-600">
                         <p>Don't have an account?</p>
 
-                        <a
-                            :href="route('client.signup')"
-                            class="underline font-bold text-yellow-600"
-                        >
+                        <a :href="route('client.auth.signup.index')" class="underline font-bold text-yellow-600">
                             Signup
                         </a>
                     </div>

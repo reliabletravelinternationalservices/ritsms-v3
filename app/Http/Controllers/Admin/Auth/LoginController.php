@@ -16,7 +16,7 @@ class LoginController extends Controller
     ) {}
 
 
-    public function login(): Response
+    public function index(): Response
     {
         return Inertia::render('admin/auth/Login');
     }
