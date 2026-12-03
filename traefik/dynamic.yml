@@ -1,19 +1,20 @@
 http:
   routers:
-    public:
+    reliable-public:
       rule: 'Host(`reliabletravelph.test`)'
       entryPoints:
         - web
-      service: laravel
+      service: reliable-laravel
 
-    admin:
+    reliable-admin:
       rule: 'Host(`admin.reliabletravelph.test`)'
       entryPoints:
         - web
-      service: laravel
+      service: reliable-laravel
 
   services:
-    laravel:
+    reliable-laravel:
       loadBalancer:
+        passHostHeader: true
         servers:
           - url: 'http://host.docker.internal:8000'
