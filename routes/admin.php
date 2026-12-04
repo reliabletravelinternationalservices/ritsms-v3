@@ -83,7 +83,7 @@ Route::domain(config('domain.admin'))->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware(['adminAuth', 'accountAccess'])->group(function () {
+    Route::middleware(['ensureAuth'])->group(function () {
 
         Route::name('admin.')->group(function () {
 

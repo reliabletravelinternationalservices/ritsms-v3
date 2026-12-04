@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -18,7 +17,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('admin.login.store'), {
+    form.post(route('admin.auth.login.store'), {
         onFinish: () => form.reset('password'),
     });
 };
@@ -43,8 +42,6 @@ const submit = () => {
                 <div class="grid gap-2">
                     <div class="flex items-center justify-between">
                         <Label for="password">Password</Label>
-                        <TextLink :href="route('admin.forgot.password')" class="text-sm" :tabindex="5"> Forgot password?
-                        </TextLink>
                     </div>
                     <PasswordInput id="password" required tabindex="2" autocomplete="current-password"
                         v-model="form.password" placeholder="Password"

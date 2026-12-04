@@ -31,3 +31,20 @@ test('client signup creates an account, logs in, and redirects with success flas
 
     $this->assertAuthenticatedAs($user, 'web');
 });
+
+
+test('authenticated client is redirected to landing page when accessing signup page', function () {
+    $user = User::create([
+        'display_name' => 'Test Client',
+        'email' => 'client@example.com',
+        'password' => bcrypt('password'),
+        'role' => Role::CLIENT,
+        'is_active' => true,
+    ]);
+
+    $response = $this
+        ->actingAs($user, 'web')
+        ->get(route('client.auth.signup.index'));
+
+    $response->assertRedirect(route('client.landing'));
+});

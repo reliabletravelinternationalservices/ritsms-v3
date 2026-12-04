@@ -8,7 +8,7 @@ use App\Http\Controllers\Client\Auth\SignupController;
 Route::domain(config('domain.public'))->group(function () {
     // 
     Route::prefix('auth')->name('client.auth.')->group(function () {
-        Route::middleware(['ensureNotAuthClient'])->group(function () {
+        Route::middleware(['ensureNotAuth'])->group(function () {
             // LOGIN PAGES
             Route::controller(LoginController::class)->group(function () {
                 Route::get('/login', 'index')->name('login.index');
@@ -22,9 +22,9 @@ Route::domain(config('domain.public'))->group(function () {
             });
         });
 
-        Route::middleware(['ensureAuthClient'])->group(function () {
+        Route::middleware(['ensureAuth'])->group(function () {
             // LOGOUT
-            Route::get('/logout', [LogoutController::class, 'logout'])->name('logout.store');
+            Route::delete('/logout', [LogoutController::class, 'logout'])->name('logout.delete');
         });
     });
 });

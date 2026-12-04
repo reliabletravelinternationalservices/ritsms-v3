@@ -39,8 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
         $middleware->alias([
-            'ensureAuthClient' => \App\Http\Middleware\Client\EnsureAuthenticated::class,
-            'ensureNotAuthClient' => \App\Http\Middleware\Client\EnsureNotAuthenticated::class,
+            'ensureAuth' => \App\Http\Middleware\Auth\EnsureAuthenticated::class,
+            'ensureNotAuth' => \App\Http\Middleware\Auth\EnsureNotAuthenticated::class,
             'adminAuth' => \App\Http\Middleware\Admin\AuthAdmin::class,
             'guestUser' => \App\Http\Middleware\Admin\GuestUser::class,
             'accountAccess' => \App\Http\Middleware\Admin\AccountAccess::class,
