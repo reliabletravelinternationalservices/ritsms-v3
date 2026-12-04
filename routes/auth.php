@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Auth\LogoutController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -9,14 +10,23 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::domain(config('app.admin_domain'))->group(function () {
-    Route::middleware('guestUser')->name('admin.')->group(function () {
-        Route::controller(LoginController::class)->group(function () {
-            Route::get('/login', 'login')->name('login');
-            Route::post('/login', 'store')->name('login.store');
+Route::domain(config('domain.admin'))->group(function () {
+    Route::prefix('auth')->name('admin.auth.')->group(function () {
+        Route::middleware(['ensureNotAuth'])->group(function () {
+            // Admin Auth Routes
+            Route::controller(LoginController::class)->group(function () {
+                Route::get('/login', 'index')->name('login.index');
+                Route::post('/login', 'store')->name('login.store');
+            });
+        });
+
+
+        Route::middleware(['ensureAuth'])->group(function () {
+            Route::delete('/logout', [LogoutController::class, 'logout'])->name('logout.delete');
         });
     });
 });
+
 
 
 // Route::get('register', [RegisteredUserController::class, 'create'])
@@ -56,7 +66,4 @@ Route::middleware('auth')->group(function () {
         ->name('password.confirm');
 
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
-
-    Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
-        ->name('logout');
 });

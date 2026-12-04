@@ -5,6 +5,7 @@ import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { cn } from '@/lib/utils';
 import { route } from 'ziggy-js';
 import { User } from '@/types';
+import { router } from '@inertiajs/vue3';
 
 interface Props {
     user: User;
@@ -93,8 +94,10 @@ const notificationCount = 1;
 
             <!-- LOGOUT -->
             <MenuItem v-slot="{ active }">
-                <a :href="route('client.auth.logout.store')" :class="cn(
-                    'flex items-center gap-3 px-4 py-2.5 text-sm transition-colors',
+                <button @click="() => {
+                    router.delete(route('client.auth.logout.delete'));
+                }" :class="cn(
+                    'flex items-center gap-3 px-4 py-2.5 text-sm transition-colors w-full',
                     {
                         'bg-gray-100': active,
                     },
@@ -103,7 +106,7 @@ const notificationCount = 1;
                     <Icon icon="lucide:log-out" width="17" height="17" />
 
                     <span>Logout</span>
-                </a>
+                </button>
             </MenuItem>
 
         </MenuItems>

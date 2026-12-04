@@ -28,3 +28,19 @@ test('client login redirects with success flash for the auth modal', function ()
 
     $this->assertAuthenticatedAs($user, 'web');
 });
+
+test('authenticated client is redirected to landing page when accessing login page', function () {
+    $user = User::create([
+        'display_name' => 'Test Client',
+        'email' => 'client@example.com',
+        'password' => bcrypt('password'),
+        'role' => Role::CLIENT,
+        'is_active' => true,
+    ]);
+
+    $response = $this
+        ->actingAs($user, 'web')
+        ->get(route('client.auth.login.index'));
+
+    $response->assertRedirect(route('client.landing'));
+});
