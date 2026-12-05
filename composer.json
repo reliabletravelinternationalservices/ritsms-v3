@@ -41,7 +41,8 @@
         },
         "files": [
             "app/Helpers/setting.php",
-            "app/Utils/functions.php"
+            "app/Utils/functions.php",
+            "app/Supports/Generators/Generator.php"
         ]
     },
     "autoload-dev": {

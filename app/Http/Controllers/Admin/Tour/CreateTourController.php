@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\Tour;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Tour\TourRequest;
+use App\Http\Requests\Tour\TourOverviewRequest;
 use App\Models\Tour;
 use App\Services\Tour\TourService;
 use Illuminate\Http\RedirectResponse;
@@ -13,22 +13,17 @@ use Inertia\Response;
 
 class CreateTourController extends Controller
 {
-    public function __construct(protected TourService $service) 
-    {
-    }
+    public function __construct(protected TourService $service) {}
 
 
-    public function create(): Response
+    public function index(): Response
     {
         return Inertia::render('admin/tour/CreateTour');
     }
 
-
-    
-    public function store(TourRequest $request): RedirectResponse
+    public function storeOverview(TourOverviewRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $tour = $this->service->create($data['overview']);
+        $tour = $this->service->createTourOverview($request->validated());
         return to_route('admin.tours.edit', ['slug' => $tour->slug])->with('success', 'Tour saved successfully.');
     }
 }

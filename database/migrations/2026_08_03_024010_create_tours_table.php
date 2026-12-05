@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('tours', function (Blueprint $table) {
             $table->id();
             $table->string('code', 20)->unique();
-            $table->string('slug', 100)->unique();
-            $table->string('name', 120);
+            $table->string('slug', 255)->unique();
+            $table->string('name', 255);
             $table->enum('category', ['domestic', 'inbound', 'outbound']);
             $table->enum('itinerary_type', ['round_trip', 'tri_city', 'multi_city', 'one_way']);
             $table->enum('tour_type', ['regular', 'private', 'custom', 'group']);

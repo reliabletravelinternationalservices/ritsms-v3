@@ -2,17 +2,43 @@
 
 namespace App\Services\Tour;
 
+use App\DTOs\Tours\OverviewData;
+use App\Enums\Generators\CodePrefix;
 use App\Enums\Image\Collection;
 use App\Enums\Tour\State;
 use App\Enums\Tour\Visibility;
 use App\Models\Tour;
 use App\Services\MediaService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class TourService
 {
     public function __construct(protected MediaService $mediaService) {}
+
+
+    public function createTourOverview(array $data)
+    {
+        $data = OverviewData::from($data);
+        return DB::transaction(function () use ($data) {
+            return Tour::create([
+                ...$data->toArray(),
+                'code' => generateCode(CodePrefix::TOUR, Tour::class),
+                'slug' => generateSlug($data->name, Tour::class),
+            ]);
+        });
+    }
+
+    public function updateTourOverview(Tour $tour, array $data)
+    {
+        $data = OverviewData::from($data);
+        return DB::transaction(function () use ($tour, $data) {
+            return $tour->update($data->toArray());
+        });
+    }
+
+
 
     /*
     |--------------------------------------------------------------------------------------
@@ -55,7 +81,6 @@ class TourService
         ]);
 
         $tour->delete();
-
     }
 
     public function restore(Tour $tour)
@@ -194,7 +219,6 @@ class TourService
                 $file,
                 $directory,
             );
-
         } else {
             $collection = Collection::VIDEO;
             $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
@@ -226,7 +250,7 @@ class TourService
     public function updateMediaOrder(Tour $tour, array $data)
     {
         $orderedMedia = collect($data)
-            ->filter(fn ($item) => isset($item['id']))
+            ->filter(fn($item) => isset($item['id']))
             ->keyBy('id');
 
         if ($orderedMedia->isNotEmpty()) {
@@ -300,11 +324,11 @@ class TourService
                 )
                 ->when(
                     isset($filters['category']) && $filters['category'] !== 'all',
-                    fn ($query) => $query->where('category', $filters['category'])
+                    fn($query) => $query->where('category', $filters['category'])
                 )
                 ->when(
                     isset($filters['destination']) && $filters['destination'] !== '0',
-                    fn ($query) => $query->whereHas('routes', function ($query) use ($filters) {
+                    fn($query) => $query->whereHas('routes', function ($query) use ($filters) {
                         $query->where(
                             'destination_country_id',
                             (int) $filters['destination']
@@ -331,19 +355,19 @@ class TourService
             )
             ->when(
                 isset($filters['state']) && $filters['state'] !== 'all',
-                fn ($query) => $query->where('state', $filters['state'])
+                fn($query) => $query->where('state', $filters['state'])
             )
             ->when(
                 isset($filters['category']) && $filters['category'] !== 'all',
-                fn ($query) => $query->where('category', $filters['category'])
+                fn($query) => $query->where('category', $filters['category'])
             )
             ->when(
                 isset($filters['visibility']) && $filters['visibility'] !== 'all',
-                fn ($query) => $query->where('visibility', $filters['visibility'])
+                fn($query) => $query->where('visibility', $filters['visibility'])
             )
             ->when(
                 isset($filters['destination']) && $filters['destination'] !== '0',
-                fn ($query) => $query->whereHas('routes', function ($query) use ($filters) {
+                fn($query) => $query->whereHas('routes', function ($query) use ($filters) {
                     $query->where(
                         'destination_country_id',
                         (int) $filters['destination']
@@ -360,6 +384,13 @@ class TourService
             ->where('slug', $slug)
             ->whereNull('deleted_at')
             ->firstOrFail();
+    }
+
+    public function getTour(Tour $tour, array $relationships = []): Tour
+    {
+        abort_if($tour->trashed(), 404);
+
+        return $tour->load($relationships);
     }
 
     /*

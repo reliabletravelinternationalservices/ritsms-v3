@@ -25,3 +25,10 @@ export interface PaginationLink {
     label: string
     active: boolean
 }
+
+
+export interface ApiResponse2<T>{
+    success: string
+    message: string
+    data: T
+}

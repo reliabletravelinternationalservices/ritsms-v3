@@ -147,12 +147,11 @@ Route::domain(config('domain.admin'))->group(function () {
                 });
 
                 Route::controller(CreateTourController::class)->group(function () {
-                    Route::get('/create', 'create')->name('tours.create');
-                    Route::post('/store', 'store')->name('tours.store');
+                    Route::get('/create', 'index')->name('tours.create.index');
                 });
 
                 Route::controller(EditTourController::class)->group(function () {
-                    Route::get('/edit/{slug}', 'edit')->name('tours.edit');
+                    Route::get('{tour}/edit', 'index')->name('tours.edit.index');
                     Route::put('/update/{tour}', 'update')->name('tours.update');
                     Route::patch('/status/{tour}', 'updateStatus')->name('tours.update.status');
                 });

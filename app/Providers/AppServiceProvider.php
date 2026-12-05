@@ -11,6 +11,7 @@ use App\Observers\DestinationObserver;
 use App\Observers\PackageObserver;
 use App\Policies\Convo\ConversationPolicy;
 use App\Policies\User\UserPolicy;
+use App\Support\Authorizations\ManagementGates;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->getLimit('packages');
         $this->getLimit('countries', 120);
+        $this->getLimit('tours');
         $this->getObserver();
         $this->getPolicy();
     }

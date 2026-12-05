@@ -21,9 +21,9 @@ class EditTourController extends Controller
         protected TourService $tourService
     ) {}
 
-    public function edit(string $slug): Response
+    public function index(Tour $tour): Response
     {
-        $tour = $this->tourService->getTourBySlug($slug, ['itineraries', 'routes', 'hotels', 'departures',  'media']);
+        $tour = $this->tourService->getTour($tour, ['itineraries', 'routes', 'hotels', 'departures',  'media']);
 
         $countries = Country::query()
             ->select([
