@@ -1,31 +1,25 @@
 <script setup lang="ts">
 // import TourTable from '@/components/table/tour/TourTable.vue';
-import TourForm from '@/components/form/tour/TourForm.vue';
-import PublishStatusDropdown, { PublishStatus } from '@/components/PublishStatusDropdown.vue';
 import ScrollToTopButton from '@/components/ScrollToTopButton.vue';
-import Button from '@/components/ui/button/Button.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useTourFormStore } from '@/stores/tourForm';
 import { BreadcrumbItem } from '@/types';
-import { Tour, TourWithRelationshipTables } from '@/types/tour';
-import { Icon } from '@iconify/vue';
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { provide, ref, watch } from 'vue';
-import { toast } from 'vue-sonner';
+import { TourWithRelationshipTables } from '@/types/tour';
+import { Head } from '@inertiajs/vue3';
+import { provide, ref } from 'vue';
+
 import { useReferenceDataStore } from '@/stores/referenceData'
-import { useAlertDialog } from '@/composables/useAlertDialog';
-import { isFile } from '@/lib/utils';
+
 import FormMain from '@/components/form/tour/FormMain.vue';
 import FormHeader from '@/components/form/tour/FormHeader.vue';
-import { DotIcon } from '@lucide/vue';
 import FormNav from '@/components/form/tour/FormNav.vue';
 import FormBody from '@/components/form/tour/FormBody.vue';
 import NavButton from '@/components/form/tour/button/NavButton.vue';
 import FormField from '@/components/form/tour/FormField.vue';
 import OverviewSection from '@/components/form/tour/section/OverviewSection.vue';
-import { TOUR_SECTION, TourSection, TourSectionState, useSectionState } from '@/provider/form/tour/tour-form-section-provider';
-import { OverviewFormKey } from '@/provider/form/tour/tour-overview-provider';
-import { Overview } from '@/types/form/tour';
+import { TOUR_SECTION, TourSection, TourSectionState } from '@/provider/form/tour/tour-form-section-provider';
+import { TourFormKey } from '@/provider/form/tour/tour-form-provider';
+import ItinerarySection from '@/components/form/tour/section/ItinerarySection.vue';
+import { useTourForm } from '@/composables/tour/useTourForm';
 
 
 
@@ -36,6 +30,24 @@ const props = defineProps<{
         name: string
     }[],
 }>()
+
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Tour Management',
+        href: route('admin.tours'),
+    },
+    {
+        title: 'Edit',
+        href: route('admin.tours.edit.index', { tour: props.tour }),
+    },
+    {
+        title: props.tour.name,
+        href: '',
+    },
+];
+
+
 
 // const isSaving = ref(false)
 // const isReseting = ref(false)
@@ -90,21 +102,6 @@ setCountries(props.countries)
 //     { immediate: true }
 // )
 
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Tour Management',
-        href: route('admin.tours'),
-    },
-    {
-        title: 'Edit',
-        href: route('admin.tours.edit.index', { tour: props.tour }),
-    },
-    {
-        title: props.tour.name,
-        href: '',
-    },
-];
 
 
 
@@ -287,50 +284,25 @@ provide(TourSectionState, {
 // =================
 
 // FORM OVERVIEW PROVIDER
-const form = useForm<Overview>({
-    name: '',
-    badge: '',
-    description: '',
-    highlights: '',
-    terms_and_conditions: '',
-    visibility: 'private',
-    state: 'draft',
-    inclusions: '',
-    exclusions: '',
-    category: 'domestic',
-    duration: '',
-    itinerary_type: 'round_trip',
-    booking_deadline: '',
-})
-
-function fill() {
-    const current = props.tour as Tour
-
-    const overview: Overview = {
-        name: current.name,
-        badge: current.badge ?? '',
-        description: current.description ?? '',
-        highlights: current.highlights ?? '',
-        terms_and_conditions: current.terms_and_conditions ?? '',
-        visibility: current.visibility,
-        state: current.state,
-        inclusions: current.inclusions ?? '',
-        exclusions: current.exclusions ?? '',
-        category: current.category,
-        duration: String(current.duration),
-        itinerary_type: current.itinerary_type,
-        booking_deadline: current.booking_deadline ?? '',
-    }
-
-    form.defaults(overview)
-    form.reset()
-}
-
-fill()
-
-provide(OverviewFormKey, {
+const {
     form,
+    validationErrors,
     fill,
+    setValidationErrors,
+    getValidationError,
+    clearValidationErrors,
+} = useTourForm()
+
+
+
+
+fill(props.tour)
+provide(TourFormKey, {
+    form: form,
+    validationErrors,
+    setValidationErrors,
+    getValidationError,
+    clearValidationErrors,
 })
 
 </script>
@@ -401,6 +373,7 @@ provide(OverviewFormKey, {
                 </FormNav>
                 <FormField>
                     <OverviewSection v-if="isActive(TOUR_SECTION.OVERVIEW)" />
+                    <ItinerarySection v-if="isActive(TOUR_SECTION.ITINERARIES)" />
                 </FormField>
             </FormBody>
         </FormMain>

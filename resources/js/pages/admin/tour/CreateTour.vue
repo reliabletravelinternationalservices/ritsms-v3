@@ -12,8 +12,8 @@ import type { BreadcrumbItem } from '@/types'
 import { Head } from '@inertiajs/vue3'
 import OverviewSection from '@/components/form/tour/section/OverviewSection.vue'
 import FormField from '@/components/form/tour/FormField.vue'
-import { OverviewFormKey } from '@/provider/form/tour/tour-overview-provider'
-import { useCreateTour } from '@/composables/tour/useCreateTour'
+import { TourFormKey } from '@/provider/form/tour/tour-form-provider'
+import { useTourForm } from '@/composables/tour/useTourForm'
 
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -30,12 +30,22 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const {
     form,
+    validationErrors,
     isSaving,
+    setValidationErrors,
+    getValidationError,
+    clearValidationErrors,
     createDraftTour,
-} = useCreateTour()
+} = useTourForm()
 
 
-provide(OverviewFormKey, { form: form })
+provide(TourFormKey, {
+    form,
+    validationErrors,
+    setValidationErrors,
+    getValidationError,
+    clearValidationErrors,
+})
 </script>
 
 <template>

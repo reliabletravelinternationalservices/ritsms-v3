@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\Tour;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Tour\TourRequest;
+use App\Http\Requests\Tour\TourRequestOld;
 use App\Models\Country;
 use App\Models\Tour;
 use App\Services\MediaService;
@@ -39,7 +39,7 @@ class EditTourController extends Controller
         ]);
     }
 
-    public function update(TourRequest $request, Tour $tour): RedirectResponse
+    public function update(TourRequestOld $request, Tour $tour): RedirectResponse
     {
 
         DB::transaction(function () use (
