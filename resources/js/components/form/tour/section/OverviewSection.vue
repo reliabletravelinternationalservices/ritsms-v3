@@ -5,7 +5,7 @@ import SelectMenu, { SelectOption } from '@/components/SelectMenu.vue';
 import TiptapTextArea from '@/components/tiptap/TextArea.vue';
 import { Input } from '@/components/ui/input';
 import Textarea from '@/components/ui/textarea/Textarea.vue';
-import { useOverviewForm } from '@/stores/tour/useOverviewStore';
+import { useOverviewForm } from '@/provider/form/tour/tour-overview-provider';
 
 
 const categories: SelectOption[] = [
@@ -53,8 +53,9 @@ const itineraryTypes: SelectOption[] = [
 
 
 // ------
-const form = useOverviewForm()
+const provider = useOverviewForm()
 
+const { form } = provider
 
 </script>
 

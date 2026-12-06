@@ -39,7 +39,7 @@ const columns: ColumnDef<TourWithRelationshipTables, unknown>[] = [
     {
         id: 'code',
         header: 'TOUR',
-        
+
         cell: ({ row }) => {
             const tour = row.original;
             return h(
@@ -135,24 +135,24 @@ const columns: ColumnDef<TourWithRelationshipTables, unknown>[] = [
 
         cell: ({ row }) => {
             const tour = row.original
-                return h(
-                    MenuCell,
-                    {
-                        deleted_date: tour.deleted_at,
-                        onView: () => { },
-                        onEdit: () => edit(tour.slug),
-                        onDelete: () => openDeleteModal(tour, false),
-                        onRestore: () => restoreDelete(tour),
-                        onForceDelete: () => openDeleteModal(tour, true)
-                    }
-                )
+            return h(
+                MenuCell,
+                {
+                    deleted_date: tour.deleted_at,
+                    onView: () => { },
+                    onEdit: () => edit(tour),
+                    onDelete: () => openDeleteModal(tour, false),
+                    onRestore: () => restoreDelete(tour),
+                    onForceDelete: () => openDeleteModal(tour, true)
+                }
+            )
         },
     },
 ]
 
-function edit(slug: string) {
+function edit(tour: Tour) {
     window.open(
-        route('admin.tours.edit', { slug: slug }),
+        route('admin.tours.edit.index', { tour: tour.id }),
         '_blank',
         'noopener,noreferrer'
     )
@@ -160,7 +160,7 @@ function edit(slug: string) {
 
 
 const deleteTour = () => {
-    showDeleteModal.value=false
+    showDeleteModal.value = false
     if (!selectedTour.value) return;
     router.delete(route('admin.tours.delete', { tour: selectedTour.value.id }), {
         preserveState: true,
@@ -178,22 +178,22 @@ const deleteTour = () => {
 
 function openDeleteModal(tour: Tour, isPermannent: boolean) {
     selectedTour.value = tour
-    if(isPermannent){
+    if (isPermannent) {
         showDeletePermannentModal.value = true
-    }else{
+    } else {
         showDeleteModal.value = true
     }
 }
 
 const deletePermanently = () => {
-    showDeletePermannentModal.value=false
+    showDeletePermannentModal.value = false
     if (!selectedTour.value) return;
     loading.value = true
     router.delete(route('admin.tours.destroy', { tour: selectedTour.value.id }), {
         preserveState: true,
         preserveScroll: true,
-        onFinish:() =>{
-             loading.value=false
+        onFinish: () => {
+            loading.value = false
         },
         onError: () => {
             toast.error('Failed to permanently delete tour. Somethings went wrong.')
@@ -223,12 +223,9 @@ const restoreDelete = (tour: Tour) => {
         <Table :columns="columns" :data="tours.data" class="w-full text-foreground" />
     </div>
 
-   
-    <AppModal
-        v-model:open="showDeletePermannentModal"
-        title="Permanently Delete Tour?"
-        description="This action cannot be undone."
-    >
+
+    <AppModal v-model:open="showDeletePermannentModal" title="Permanently Delete Tour?"
+        description="This action cannot be undone.">
         <template #content>
             <div class="space-y-4">
                 <p class="text-sm text-muted-foreground">
@@ -272,8 +269,7 @@ const restoreDelete = (tour: Tour) => {
                 </ul>
 
                 <div
-                    class="rounded-md border border-amber-300/60 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30"
-                >
+                    class="rounded-md border border-amber-300/60 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
                     <p class="text-sm font-medium text-amber-900 dark:text-amber-200">
                         Quotations & Bookings will not be deleted.
                     </p>
@@ -287,43 +283,24 @@ const restoreDelete = (tour: Tour) => {
         </template>
 
         <template #footer>
-            <Button
-                type="button"
-                variant="outline"
-                @click="showDeleteModal=false"
-            >
+            <Button type="button" variant="outline" @click="showDeleteModal = false">
                 Cancel
             </Button>
 
-            <Button
-                type="button"
-                variant="destructive"
-                @click="deletePermanently"
-            >
+            <Button type="button" variant="destructive" @click="deletePermanently">
                 Permanently Delete
             </Button>
         </template>
     </AppModal>
-    
-    <AppModal
-        v-model:open="showDeleteModal"
-        title="Delete Tour"
-        :description="`The following tour ${selectedTour?.code ?? ''} will be deleted.`"
-    >
+
+    <AppModal v-model:open="showDeleteModal" title="Delete Tour"
+        :description="`The following tour ${selectedTour?.code ?? ''} will be deleted.`">
         <template #footer>
-            <Button
-                type="button"
-                variant="outline"
-                @click="showDeletePermannentModal = false"
-            >
+            <Button type="button" variant="outline" @click="showDeletePermannentModal = false">
                 Cancel
             </Button>
 
-            <Button
-                type="button"
-                variant="destructive"
-                @click="deleteTour"
-            >
+            <Button type="button" variant="destructive" @click="deleteTour">
                 Delete
             </Button>
         </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, ref } from 'vue'
+import { provide } from 'vue'
 import CreateButton from '@/components/form/tour/button/CreateButton.vue'
 import NavButton from '@/components/form/tour/button/NavButton.vue'
 import FormBody from '@/components/form/tour/FormBody.vue'
@@ -8,14 +8,13 @@ import FormMain from '@/components/form/tour/FormMain.vue'
 import FormNav from '@/components/form/tour/FormNav.vue'
 import ScrollToTopButton from '@/components/ScrollToTopButton.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
-import { tourService } from '@/services/tourService'
 import type { BreadcrumbItem } from '@/types'
-import { Head, useForm } from '@inertiajs/vue3'
-import { toast } from 'vue-sonner'
-import { Overview } from '@/types/form/tour'
+import { Head } from '@inertiajs/vue3'
 import OverviewSection from '@/components/form/tour/section/OverviewSection.vue'
 import FormField from '@/components/form/tour/FormField.vue'
-import { OverviewFormKey } from '@/stores/tour/useOverviewStore'
+import { OverviewFormKey } from '@/provider/form/tour/tour-overview-provider'
+import { useCreateTour } from '@/composables/tour/useCreateTour'
+
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -29,67 +28,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 ]
 
 
-
-const isSaving = ref(false)
-
-
-const form = useForm<Overview>({
-    name: '',
-    badge: '',
-    description: '',
-    highlights: '',
-    terms_and_conditions: '',
-    visibility: 'private',
-    state: 'draft',
-    inclusions: '',
-    exclusions: '',
-    category: '',
-    duration: '',
-    itinerary_type: '',
-    booking_deadline: '',
-})
-
-provide(OverviewFormKey, form)
+const {
+    form,
+    isSaving,
+    createDraftTour,
+} = useCreateTour()
 
 
-import axios from 'axios'
-import { router } from '@inertiajs/vue3'
-
-async function createDraftTour() {
-    if (isSaving.value || !form.isDirty) return
-
-    isSaving.value = true
-    form.clearErrors()
-
-    try {
-        const response = await tourService.createTourOverview(form.data())
-
-        const tourId = response.data.id
-
-        toast.success('Tour draft created successfully.')
-
-        router.visit(route('admin.tours.edit.index', {
-            tour: tourId,
-        }))
-
-    } catch (error: unknown) {
-        if (axios.isAxiosError(error) && error.response?.status === 422) {
-            const errors = error.response.data.errors as Record<string, string[]>
-
-            Object.entries(errors).forEach(([field, messages]) => {
-                form.setError(field as keyof Overview, messages[0])
-            })
-
-            toast.error('Please check the form for errors.')
-        } else {
-            console.error(error)
-            toast.error('Failed to create tour draft.')
-        }
-    } finally {
-        isSaving.value = false
-    }
-}
-
+provide(OverviewFormKey, { form: form })
 </script>
 
 <template>
