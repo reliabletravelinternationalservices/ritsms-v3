@@ -36,6 +36,32 @@ export const useTourForm = () => {
     const isSaving = ref(false);
 
 
+    // FILL OVERVIEW FORM
+    const fill = (tour: TourWithRelationshipTables) => {
+        const data: OverviewFormData = {
+            name: tour.name,
+            badge: tour.badge ?? '',
+            description: tour.description ?? '',
+            highlights: tour.highlights ?? '',
+            terms_and_conditions: tour.terms_and_conditions ?? '',
+            visibility: tour.visibility,
+            state: tour.state,
+            inclusions: tour.inclusions ?? '',
+            exclusions: tour.exclusions ?? '',
+            category: tour.category ?? '',
+            duration: tour.duration ? String(tour.duration) : '',
+            itinerary_type: tour.itinerary_type ?? '',
+            booking_deadline: tour.booking_deadline ?? '',
+        }
+
+        form.defaults({
+            overview: data,
+            itineraryBatch: undefined
+        })
+
+        form.reset()
+        form.clearErrors()
+    }
 
 
     // =============================================
@@ -117,6 +143,7 @@ export const useTourForm = () => {
         form,
         validationErrors,
         isSaving,
+        fill,
         setValidationErrors,
         getValidationError,
         clearValidationErrors,

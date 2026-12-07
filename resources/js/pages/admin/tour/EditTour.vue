@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem } from '@/types';
 import { TourWithRelationshipTables } from '@/types/tour';
 import { Head } from '@inertiajs/vue3';
-import { computed, provide, ref, watch } from 'vue';
+import { provide, ref } from 'vue';
 
 import { useReferenceDataStore } from '@/stores/referenceData'
 
@@ -288,10 +288,14 @@ provide(TourSectionState, {
 const {
     form,
     validationErrors,
+    fill,
     setValidationErrors,
     getValidationError,
     clearValidationErrors,
 } = useTourForm()
+
+
+fill(props.tour)
 
 provide(TourFormKey, {
     form,
@@ -300,6 +304,7 @@ provide(TourFormKey, {
     getValidationError,
     clearValidationErrors,
 })
+
 
 
 </script>
@@ -311,10 +316,10 @@ provide(TourFormKey, {
     <AppLayout :breadcrumbs="breadcrumbs">
         <FormMain>
             <FormHeader>
-                <div class="item-start flex items-center gap-2 text-sm text-orange-500">
+                <!-- <div class="item-start flex items-center gap-2 text-sm text-orange-500">
                     <DotIcon />
                     {{ form.isDirty ? 'Unsaved changes' : 'All changes saved' }}
-                </div>
+                </div> -->
 
                 <!-- <Button variant="outline" class="flex items-center gap-2"
                     :disabled="isReseting || isSaving || isChangingStatus || !tourForm.hasChanges"
