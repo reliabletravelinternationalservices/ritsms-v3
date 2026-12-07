@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\Tour\Category;
@@ -8,26 +10,35 @@ use App\Enums\Tour\State;
 use App\Enums\Tour\TourType;
 use App\Enums\Tour\Visibility;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Attributes\Table;
-
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property Category $category
- * @property ItineraryType $itinerary_type
- * @property TourType $tour_type
+ * @property int $id
+ * @property string $code
+ * @property string $slug
+ * @property string $name
+ * @property string $description
  * @property State $state
  * @property Visibility $visibility
- * @property array $highlights
- * @property array $inclusions
+ * @property Category|null $category
+ * @property ItineraryType|null $itinerary_type
+ * @property TourType|null $tour_type
+ * @property int|null $duration
+ * @property array|null $highlights
+ * @property array|null $inclusions
  * @property array|null $exclusions
- * @property array $description
- * @property array $terms_and_conditions
+ * @property array|null $terms_and_conditions
+ * @property string|null $badge
+ * @property \Illuminate\Support\Carbon|null $booking_deadline
+ * @property string|null $notes
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  */
 
 #[Table('tours')]
@@ -35,22 +46,21 @@ use Illuminate\Database\Eloquent\Attributes\Table;
     'code',
     'slug',
     'name',
+    'description',
+    'state',
+    'visibility',
     'category',
     'itinerary_type',
     'tour_type',
-    'state',
-    'visibility',
     'duration',
     'highlights',
     'inclusions',
     'exclusions',
     'terms_and_conditions',
-    'description',
     'badge',
     'booking_deadline',
-    'notes'
+    'notes',
 ])]
-
 class Tour extends Model
 {
     use SoftDeletes;
@@ -58,26 +68,31 @@ class Tour extends Model
     protected function casts(): array
     {
         return [
+            'state' => State::class,
+            'visibility' => Visibility::class,
             'category' => Category::class,
             'itinerary_type' => ItineraryType::class,
             'tour_type' => TourType::class,
-            'state' => State::class,
-            'visibility' => Visibility::class,
+
+            'duration' => 'integer',
 
             'highlights' => 'array',
             'inclusions' => 'array',
             'exclusions' => 'array',
-
-            'description' => 'array',
             'terms_and_conditions' => 'array',
+
+            'booking_deadline' => 'date',
         ];
     }
 
-
     // Relationships
+
     public function transportations(): BelongsToMany
     {
-        return $this->belongsToMany(Transportation::class, 'tours_transportations');
+        return $this->belongsToMany(
+            Transportation::class,
+            'tours_transportations'
+        );
     }
 
     public function routes(): HasMany
@@ -91,14 +106,13 @@ class Tour extends Model
         return $this->hasMany(TourDeparture::class);
     }
 
-
-
-    public function itineraries(): HasMany
+    public function itineraries(): BelongsToMany
     {
-        return $this->hasMany(TourItinerary::class)
-            ->orderBy('day_no');
+        return $this->belongsToMany(Itinerary::class, 'tour_itineraries')
+            ->using(TourItinerary::class)
+            ->withPivot(['title'])
+            ->orderBy('itineraries.day_no', 'asc');
     }
-
 
     public function hotels(): HasMany
     {
@@ -116,7 +130,8 @@ class Tour extends Model
         return $this->belongsToMany(
             TourGroup::class,
             'tour_group_items'
-        )->withPivot('sort_order')
+        )
+            ->withPivot('sort_order')
             ->orderByPivot('sort_order');
     }
 

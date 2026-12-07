@@ -55,7 +55,7 @@ const { form, getValidationError } = useTourFormProvider()
                 <!-- DESCRIPTION -->
                 <div class="space-y-2">
                     <label for="description" class="block text-sm font-medium leading-6 text-gray-900">
-                        Description <span class="text-red-600">*</span>
+                        Description
                     </label>
 
                     <Textarea id="description" v-model="form.overview.description" :disabled="form.processing"
@@ -68,7 +68,7 @@ const { form, getValidationError } = useTourFormProvider()
                 <div class="flex items-start gap-4">
                     <div class="w-full space-y-2">
                         <label for="category" class="block text-sm font-medium leading-6 text-gray-900">
-                            Category <span class="text-red-600">*</span>
+                            Category
                         </label>
 
                         <SelectMenu id="category" v-model="form.overview.category" :disabled="form.processing"
@@ -80,8 +80,7 @@ const { form, getValidationError } = useTourFormProvider()
 
                     <div class="w-full space-y-2">
                         <label for="duration" class="block text-sm font-medium leading-6 text-gray-900">
-                            Duration <span class="text-xs text-muted-foreground">(days)</span>
-                            <span class="text-red-600">*</span>
+                            Duration
                         </label>
 
                         <SelectMenu id="duration" v-model="form.overview.duration" :disabled="form.processing"
@@ -96,7 +95,7 @@ const { form, getValidationError } = useTourFormProvider()
                 <div class="flex items-start gap-4">
                     <div class="w-full space-y-2">
                         <label for="itinerary_type" class="block text-sm font-medium leading-6 text-gray-900">
-                            Itinerary Type <span class="text-red-600">*</span>
+                            Itinerary Type
                         </label>
 
                         <SelectMenu id="itinerary_type" v-model="form.overview.itinerary_type"
@@ -108,7 +107,7 @@ const { form, getValidationError } = useTourFormProvider()
 
                     <div class="w-full space-y-2">
                         <label for="badge" class="block text-sm font-medium leading-6 text-gray-900">
-                            Badge <span class="text-xs text-muted-foreground">(optional)</span>
+                            Badge <span class="text-xs text-muted-foreground">(Optional)</span>
                         </label>
 
                         <Input id="badge" v-model="form.overview.badge" :disabled="form.processing" name="badge"
@@ -121,7 +120,7 @@ const { form, getValidationError } = useTourFormProvider()
                 <!-- HIGHLIGHTS -->
                 <div class="space-y-2">
                     <label for="highlights" class="block text-sm font-medium leading-6 text-gray-900">
-                        Highlights <span class="text-red-600">*</span>
+                        Highlights
                     </label>
 
                     <TiptapTextArea v-model="form.overview.highlights" :disabled="form.processing"
@@ -143,7 +142,7 @@ const { form, getValidationError } = useTourFormProvider()
                 <div class="flex items-start gap-4">
                     <div class="w-full space-y-2">
                         <label for="inclusions" class="block text-sm font-medium leading-6 text-gray-900">
-                            Inclusions <span class="text-red-600">*</span>
+                            Inclusions
                         </label>
 
                         <TiptapTextArea v-model="form.overview.inclusions" :disabled="form.processing"
@@ -154,7 +153,7 @@ const { form, getValidationError } = useTourFormProvider()
 
                     <div class="w-full space-y-2">
                         <label for="exclusions" class="block text-sm font-medium leading-6 text-gray-900">
-                            Exclusions <span class="text-xs text-muted-foreground">(optional)</span>
+                            Exclusions
                         </label>
 
                         <TiptapTextArea v-model="form.overview.exclusions" :disabled="form.processing"
@@ -168,7 +167,7 @@ const { form, getValidationError } = useTourFormProvider()
                 <!-- TERMS & CONDITIONS -->
                 <div class="w-full space-y-2">
                     <label for="terms_and_conditions" class="block text-sm font-medium leading-6 text-gray-900">
-                        Terms of Services <span class="text-red-600">*</span>
+                        Terms of Services <span class="text-xs text-muted-foreground">(Optional)</span>
                     </label>
 
                     <TiptapTextArea v-model="form.overview.terms_and_conditions" :disabled="form.processing"

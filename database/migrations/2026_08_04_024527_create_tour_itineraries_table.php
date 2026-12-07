@@ -12,16 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tour_itineraries', function (Blueprint $table) {
-            $table->id();
+            $table->string('title');
+
             $table->foreignId('tour_id')
-                ->constrained('tours')
+                ->constrained()
                 ->cascadeOnDelete();
-            $table->unsignedSmallInteger('day_no');
-            $table->string('title', 120);
-            $table->text('activities')->nullable();
-            $table->unique(['tour_id', 'day_no']);
-            $table->softDeletes();
-            $table->timestamps();
+
+            $table->foreignId('itinerary_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->unique(['tour_id', 'itinerary_id']);
         });
     }
 

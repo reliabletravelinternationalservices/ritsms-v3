@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem } from '@/types';
 import { TourWithRelationshipTables } from '@/types/tour';
 import { Head } from '@inertiajs/vue3';
-import { provide, ref } from 'vue';
+import { computed, provide, ref, watch } from 'vue';
 
 import { useReferenceDataStore } from '@/stores/referenceData'
 
@@ -20,6 +20,7 @@ import { TOUR_SECTION, TourSection, TourSectionState } from '@/provider/form/tou
 import { TourFormKey } from '@/provider/form/tour/tour-form-provider';
 import ItinerarySection from '@/components/form/tour/section/ItinerarySection.vue';
 import { useTourForm } from '@/composables/tour/useTourForm';
+import { DotIcon } from '@lucide/vue';
 
 
 
@@ -287,23 +288,19 @@ provide(TourSectionState, {
 const {
     form,
     validationErrors,
-    fill,
     setValidationErrors,
     getValidationError,
     clearValidationErrors,
 } = useTourForm()
 
-
-
-
-fill(props.tour)
 provide(TourFormKey, {
-    form: form,
+    form,
     validationErrors,
     setValidationErrors,
     getValidationError,
     clearValidationErrors,
 })
+
 
 </script>
 
@@ -314,10 +311,10 @@ provide(TourFormKey, {
     <AppLayout :breadcrumbs="breadcrumbs">
         <FormMain>
             <FormHeader>
-                <!-- <div class="item-start flex items-center gap-2 text-sm text-muted-foreground">
-                    <DotIcon class="size-12" />
-                    {{ tourForm.hasChanges ? 'Unsaved changes' : 'All changes saved' }}
-                </div> -->
+                <div class="item-start flex items-center gap-2 text-sm text-orange-500">
+                    <DotIcon />
+                    {{ form.isDirty ? 'Unsaved changes' : 'All changes saved' }}
+                </div>
 
                 <!-- <Button variant="outline" class="flex items-center gap-2"
                     :disabled="isReseting || isSaving || isChangingStatus || !tourForm.hasChanges"

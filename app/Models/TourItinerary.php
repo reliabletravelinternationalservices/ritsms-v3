@@ -1,23 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class TourItinerary extends Model
-{
-    protected $table = 'tour_itineraries';
-
-    protected $fillable = [
-        'tour_id',
-        'day_no',
-        'title',
-        'activities',
-    ];
-
-    public function tour(): BelongsTo
-    {
-        return $this->belongsTo(Tour::class);
-    }
-}
+#[Table('tour_itineraries')]
+#[Fillable([
+    'title',
+    'tour_id',
+    'itinerary_id',
+])]
+#[WithoutTimestamps]
+class TourItinerary extends Pivot {}

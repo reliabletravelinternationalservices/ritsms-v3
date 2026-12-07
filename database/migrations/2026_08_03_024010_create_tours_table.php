@@ -14,19 +14,21 @@ return new class extends Migration
         Schema::create('tours', function (Blueprint $table) {
             $table->id();
             $table->string('code', 20)->unique();
-            $table->string('slug', 255)->unique();
-            $table->string('name', 255);
-            $table->enum('category', ['domestic', 'inbound', 'outbound']);
-            $table->enum('itinerary_type', ['round_trip', 'tri_city', 'multi_city', 'one_way']);
-            $table->enum('tour_type', ['regular', 'private', 'custom', 'group']);
+            $table->string('slug')->unique();
+            $table->string('name');
+            $table->string('description')->nullable();
+
             $table->enum('state', ['draft', 'published', 'archived'])->default('draft');
             $table->enum('visibility', ['public', 'private'])->default('private');
-            $table->unsignedInteger('duration')->default(1);
-            $table->json('highlights');
-            $table->json('inclusions');
+
+            $table->enum('category', ['domestic', 'inbound', 'outbound'])->nullable();
+            $table->enum('itinerary_type', ['round_trip', 'tri_city', 'multi_city', 'one_way'])->nullable();
+            $table->enum('tour_type', ['regular', 'private', 'custom', 'group'])->nullable();
+            $table->unsignedInteger('duration')->default(1)->nullable();
+            $table->json('highlights')->nullable();
+            $table->json('inclusions')->nullable();
             $table->json('exclusions')->nullable();
-            $table->json('terms_and_conditions');
-            $table->string('description', 225);
+            $table->json('terms_and_conditions')->nullable();
             $table->string('badge', 100)->nullable();
             $table->date('booking_deadline')->nullable();
             $table->text('notes')->nullable()

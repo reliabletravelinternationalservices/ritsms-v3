@@ -20,8 +20,8 @@ export const useTourForm = () => {
             description: '',
             highlights: '',
             terms_and_conditions: '',
-            visibility: 'private',
-            state: 'draft',
+            visibility: '',
+            state: '',
             inclusions: '',
             exclusions: '',
             category: '',
@@ -29,44 +29,18 @@ export const useTourForm = () => {
             itinerary_type: '',
             booking_deadline: '',
         },
-
+        itineraryBatch: undefined
     })
 
     const validationErrors = ref<ValidationErrors>({})
     const isSaving = ref(false);
 
 
-    // FILL OVERVIEW FORM
-    const fill = (tour: TourWithRelationshipTables) => {
-        const current = tour
-
-        const data: OverviewFormData = {
-            name: current.name,
-            badge: current.badge ?? '',
-            description: current.description ?? '',
-            highlights: current.highlights ?? '',
-            terms_and_conditions: current.terms_and_conditions ?? '',
-            visibility: current.visibility,
-            state: current.state,
-            inclusions: current.inclusions ?? '',
-            exclusions: current.exclusions ?? '',
-            category: current.category,
-            duration: String(current.duration),
-            itinerary_type: current.itinerary_type,
-            booking_deadline: current.booking_deadline ?? '',
-        }
-
-        form.defaults({
-            overview: data
-        })
-        form.reset()
-    }
 
 
     // =============================================
     function setValidationErrors(errors: ValidationErrors) {
         validationErrors.value = errors
-        console.error(errors)
     }
 
     function getValidationError(field: string): string | undefined {
@@ -143,7 +117,6 @@ export const useTourForm = () => {
         form,
         validationErrors,
         isSaving,
-        fill,
         setValidationErrors,
         getValidationError,
         clearValidationErrors,

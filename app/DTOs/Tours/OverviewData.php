@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\DTOs\Tours;
 
 class OverviewData
@@ -8,13 +10,13 @@ class OverviewData
         public string $name,
         public ?string $badge,
         public ?string $description,
-        public string $highlights,
-        public string $inclusions,
+        public ?string $highlights,
+        public ?string $inclusions,
         public ?string $exclusions,
-        public string $terms_and_conditions,
-        public string $category,
-        public int $duration,
-        public string $itinerary_type,
+        public ?string $terms_and_conditions,
+        public ?string $category,
+        public ?int $duration,
+        public ?string $itinerary_type,
         public ?string $booking_deadline,
     ) {}
 
@@ -24,13 +26,13 @@ class OverviewData
             name: $data['name'],
             badge: $data['badge'] ?? null,
             description: $data['description'] ?? null,
-            highlights: $data['highlights'],
-            inclusions: $data['inclusions'],
+            highlights: $data['highlights'] ?? null,
+            inclusions: $data['inclusions'] ?? null,
             exclusions: $data['exclusions'] ?? null,
-            terms_and_conditions: $data['terms_and_conditions'],
-            category: $data['category'],
-            duration: (int) $data['duration'],
-            itinerary_type: $data['itinerary_type'],
+            terms_and_conditions: $data['terms_and_conditions'] ?? null,
+            category: $data['category'] ?? null,
+            duration: $data['duration'] ?? null,
+            itinerary_type: $data['itinerary_type'] ?? null,
             booking_deadline: $data['booking_deadline'] ?? null,
         );
     }

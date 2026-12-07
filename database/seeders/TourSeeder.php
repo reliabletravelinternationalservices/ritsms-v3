@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Generators\CodePrefix;
 use App\Enums\Tour\Category;
 use App\Enums\Tour\ItineraryType;
 use App\Enums\Tour\State;
 use App\Enums\Tour\TourType;
 use App\Enums\Tour\Visibility;
 use App\Models\Tour;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +19,7 @@ class TourSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::transaction(function(){
+        DB::transaction(function () {
             foreach ($this->data() as $tour) {
                 Tour::create($tour);
             }
@@ -32,6 +32,8 @@ class TourSeeder extends Seeder
         return [
             [
                 'name' => 'Japan Golden Route Tour',
+                'code' => generateCode(CodePrefix::TOUR, Tour::class),
+                'slug' => generateSlug('Japan Golden Route Tour', Tour::class),
                 'category' => Category::OUTBOUND->value,
                 'itinerary_type' => ItineraryType::ROUND_TRIP->value,
                 'tour_type' => TourType::GROUP->value,
@@ -91,6 +93,8 @@ class TourSeeder extends Seeder
 
             [
                 'name' => 'Korea Seoul & Nami Island Tour',
+                'code' => generateCode(CodePrefix::TOUR, Tour::class),
+                'slug' => generateSlug('Korea Seoul & Nami Island Tour', Tour::class),
                 'category' => Category::OUTBOUND->value,
                 'itinerary_type' => ItineraryType::ROUND_TRIP->value,
                 'tour_type' => TourType::GROUP->value,

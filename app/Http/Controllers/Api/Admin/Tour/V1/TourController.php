@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\Admin\Tour\V1;
 
 use App\Enums\Api\Status;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Tour\TourRequest;
+use App\Http\Requests\Tour\CreateTourRequest;
 use App\Http\Resources\V1\Tour\TourResource;
 use App\Services\Tour\TourService;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +15,7 @@ class TourController extends Controller
         protected TourService $service
     ) {}
 
-    public function storeOverview(TourRequest $request): JsonResponse|TourResource
+    public function storeOverview(CreateTourRequest $request): JsonResponse|TourResource
     {
         $tour = $this->service->createTourOverview($request->validated()['overview']);
 

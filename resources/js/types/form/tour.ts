@@ -1,16 +1,17 @@
+
 export interface Overview {
     name: string,
-    badge: string,
-    description: string,
-    highlights: string,
-    terms_and_conditions: string,
-    visibility: 'public' | 'private',
-    state: 'draft' | 'published' | 'archived';
-    inclusions: string,
-    exclusions: string,
-    category: string,
-    duration: string,
-    itinerary_type: string,
+    badge?: string,
+    description?: string,
+    highlights?: string,
+    terms_and_conditions?: string,
+    visibility?: string,
+    state?: string;
+    inclusions?: string,
+    exclusions?: string,
+    category?: string,
+    duration?: string,
+    itinerary_type?: string,
     booking_deadline?: string
 }
 
@@ -23,8 +24,13 @@ export interface Itinerary {
 }
 
 
+export interface ItineraryBatch{
+    title: string
+    itinerary: Itinerary[]
+}
+
 
 export interface TourWithRelationship {
     overview: Overview,
-    itinerary?: Itinerary[],
+    itineraryBatch?: ItineraryBatch[],
 }
