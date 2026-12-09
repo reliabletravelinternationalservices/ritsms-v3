@@ -13,11 +13,10 @@ return new class extends Migration
     {
         Schema::create('destinations', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->text('description');
-            $table->string('country');
-            $table->string('tag')->nullable();
+            $table->string('name');
             $table->string('slug')->unique();
+            $table->foreignId('parent_id')->nullable()->constrained('destinations')->nullOnDelete();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

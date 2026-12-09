@@ -5,6 +5,7 @@ import TiptapTextArea from '@/components/tiptap/TextArea.vue'
 import { Input } from '@/components/ui/input'
 import Textarea from '@/components/ui/textarea/Textarea.vue'
 import { useTourFormProvider } from '@/provider/form/tour/tour-form-provider'
+import Label from '../../label.vue'
 
 const categories: SelectOption[] = [
     { label: 'Outbound Tour', value: 'outbound' },
@@ -34,17 +35,15 @@ const { form, getValidationError } = useTourFormProvider()
 <template>
     <div>
         <!-- TOUR OVERVIEW -->
-        <section>
+        <section class="space-y-2">
             <div class="w-full border-b-2 border-foreground py-2 text-md font-bold uppercase">
                 <span>Tour Overview</span>
             </div>
 
-            <div class="flex flex-col gap-4 p-4">
+            <div class="flex flex-col gap-4 p-4 bg-zinc-100 rounded-md">
                 <!-- NAME -->
-                <div class="space-y-2">
-                    <label for="name" class="block text-sm font-medium leading-6 text-gray-900">
-                        Tour name <span class="text-red-600">*</span>
-                    </label>
+                <div class="space-y-1">
+                    <Label for="name" title="Tour name" required />
 
                     <Input id="name" v-model="form.overview.name" :disabled="form.processing" name="name"
                         placeholder="Enter tour name" class="font-roboto text-sm" />
@@ -53,11 +52,8 @@ const { form, getValidationError } = useTourFormProvider()
                 </div>
 
                 <!-- DESCRIPTION -->
-                <div class="space-y-2">
-                    <label for="description" class="block text-sm font-medium leading-6 text-gray-900">
-                        Description
-                    </label>
-
+                <div class="space-y-1">
+                    <Label for="description" title="Description" />
                     <Textarea id="description" v-model="form.overview.description" :disabled="form.processing"
                         placeholder="Tell us about this tour..." name="description" :min-height="70" />
 
@@ -66,10 +62,8 @@ const { form, getValidationError } = useTourFormProvider()
 
                 <!-- CATEGORY & DURATION -->
                 <div class="flex items-start gap-4">
-                    <div class="w-full space-y-2">
-                        <label for="category" class="block text-sm font-medium leading-6 text-gray-900">
-                            Category
-                        </label>
+                    <div class="w-full space-y-1">
+                        <Label for="category" title="Category" />
 
                         <SelectMenu id="category" v-model="form.overview.category" :disabled="form.processing"
                             name="category" placeholder="Select category" :options="categories"
@@ -78,10 +72,8 @@ const { form, getValidationError } = useTourFormProvider()
                         <InputError :message="getValidationError('overview.category')" />
                     </div>
 
-                    <div class="w-full space-y-2">
-                        <label for="duration" class="block text-sm font-medium leading-6 text-gray-900">
-                            Duration
-                        </label>
+                    <div class="w-full space-y-1">
+                        <Label for="duration" title="Duration" />
 
                         <SelectMenu id="duration" v-model="form.overview.duration" :disabled="form.processing"
                             name="duration" placeholder="Select duration" :options="daysDurations"
@@ -93,10 +85,8 @@ const { form, getValidationError } = useTourFormProvider()
 
                 <!-- ITINERARY TYPE & BADGE -->
                 <div class="flex items-start gap-4">
-                    <div class="w-full space-y-2">
-                        <label for="itinerary_type" class="block text-sm font-medium leading-6 text-gray-900">
-                            Itinerary Type
-                        </label>
+                    <div class="w-full space-y-1">
+                        <Label for="itinerary_type" title="Itinerary Type" />
 
                         <SelectMenu id="itinerary_type" v-model="form.overview.itinerary_type"
                             :disabled="form.processing" name="itinerary_type" placeholder="Select type"
@@ -105,10 +95,8 @@ const { form, getValidationError } = useTourFormProvider()
                         <InputError :message="getValidationError('overview.itinerary_type')" />
                     </div>
 
-                    <div class="w-full space-y-2">
-                        <label for="badge" class="block text-sm font-medium leading-6 text-gray-900">
-                            Badge <span class="text-xs text-muted-foreground">(Optional)</span>
-                        </label>
+                    <div class="w-full space-y-1">
+                        <Label for="badge" title="badge" optional />
 
                         <Input id="badge" v-model="form.overview.badge" :disabled="form.processing" name="badge"
                             placeholder="e.g. Best Seller, Trending, etc." class="font-roboto text-sm" />
@@ -118,10 +106,8 @@ const { form, getValidationError } = useTourFormProvider()
                 </div>
 
                 <!-- HIGHLIGHTS -->
-                <div class="space-y-2">
-                    <label for="highlights" class="block text-sm font-medium leading-6 text-gray-900">
-                        Highlights
-                    </label>
+                <div class="space-y-1">
+                    <Label for="highlights" title="highlights" />
 
                     <TiptapTextArea v-model="form.overview.highlights" :disabled="form.processing"
                         placeholder="What are the featured destinations in this tour?" name="highlights" />
@@ -132,29 +118,24 @@ const { form, getValidationError } = useTourFormProvider()
         </section>
 
         <!-- INCLUSIONS & POLICIES -->
-        <section>
+        <section class="space-y-2">
             <div class="w-full border-b-2 border-foreground py-2 text-md font-bold uppercase">
                 <span>Inclusions & Policies</span>
             </div>
 
-            <div class="flex flex-col gap-4 p-4">
+            <div class="flex flex-col gap-4 p-4 bg-zinc-100 rounded-md">
                 <!-- INCLUSIONS & EXCLUSIONS -->
                 <div class="flex items-start gap-4">
-                    <div class="w-full space-y-2">
-                        <label for="inclusions" class="block text-sm font-medium leading-6 text-gray-900">
-                            Inclusions
-                        </label>
-
+                    <div class="w-full space-y-1">
+                        <Label for="inclusions" title="Inclusion" />
                         <TiptapTextArea v-model="form.overview.inclusions" :disabled="form.processing"
                             placeholder="What's included in this tour?" name="inclusions" class="font-roboto text-sm" />
 
                         <InputError :message="getValidationError('overview.inclusions')" />
                     </div>
 
-                    <div class="w-full space-y-2">
-                        <label for="exclusions" class="block text-sm font-medium leading-6 text-gray-900">
-                            Exclusions
-                        </label>
+                    <div class="w-full space-y-1">
+                        <Label title="Exclusion" />
 
                         <TiptapTextArea v-model="form.overview.exclusions" :disabled="form.processing"
                             placeholder="What's not included in this tour?" name="exclusions"
@@ -165,11 +146,8 @@ const { form, getValidationError } = useTourFormProvider()
                 </div>
 
                 <!-- TERMS & CONDITIONS -->
-                <div class="w-full space-y-2">
-                    <label for="terms_and_conditions" class="block text-sm font-medium leading-6 text-gray-900">
-                        Terms of Services <span class="text-xs text-muted-foreground">(Optional)</span>
-                    </label>
-
+                <div class="w-full space-y-1">
+                    <Label for="terms_and_conditions" title="Terms and Condition" optional />
                     <TiptapTextArea v-model="form.overview.terms_and_conditions" :disabled="form.processing"
                         placeholder="Enter tour terms and conditions..." name="terms_and_conditions"
                         class="font-roboto text-sm" />

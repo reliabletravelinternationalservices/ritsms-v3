@@ -32,3 +32,19 @@ export interface ApiResponse2<T>{
     message: string
     data: T
 }
+
+export interface ApiResponseWithPagination<T> extends ApiResponse2<T> {
+    links: {
+        first: string | null
+        last: string | null
+        prev: string | null
+        next: string | null
+    }
+    meta: {
+        path: string
+        per_page: number
+        next_cursor: string | null
+        prev_cursor: string | null
+    }
+}
+

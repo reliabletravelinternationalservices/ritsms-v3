@@ -1,63 +1,52 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\DestinationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
+#[Table('destinations')]
+#[Fillable([
+    'name',
+    'slug',
+    'parent_id',
+])]
 class Destination extends Model
 {
-    /** @use HasFactory<DestinationFactory> */
-    use HasFactory;
+    use SoftDeletes;
 
-    protected $table = 'destinations';
-
-    protected $fillable = [
-        'title',
-        'description',
-        'country',
-        'tag',
-        'slug',
-    ];
-
-    // Relationship
-    public function image()
+    public function parent(): BelongsTo
     {
-        return $this->morphOne(Media::class, 'mediable');
+        return $this->belongsTo(
+            Destination::class,
+            'parent_id'
+        );
     }
 
-    public function locations()
+    public function children(): HasMany
     {
-        return $this->hasMany(DestinationLocation::class, 'destination_id')
-            ->orderBy('created_at', 'desc');
+        return $this->hasMany(
+            Destination::class,
+            'parent_id'
+        );
     }
 
-
-    protected static function booted()
+    public function tours(): BelongsToMany
     {
-        static::creating(function ($destination) {
-            do {
-                $base = Str::limit(Str::slug($destination->country), 50, '');
-                $slug = "{$base}-" . Str::lower(Str::random(6));
-            } while (static::where('slug', $slug)->exists());
-
-            $destination->slug = $slug;
-        });
-
-
-        static::updating(function ($destination) {
-            if ($destination->isDirty('country')) {
-                do {
-                    $base = Str::limit(Str::slug($destination->country), 50, '');
-                    $slug = "{$base}-" . Str::lower(Str::random(6));
-                } while (static::where('slug', $slug)
-                    ->where('id', '!=', $destination->id)
-                    ->exists());
-
-                $destination->slug = $slug;
-            }
-        });
+        return $this->belongsToMany(
+            Tour::class,
+            'tour_destinations'
+        )->withPivot('sort_order')
+            ->orderByPivot('sort_order');
     }
 }

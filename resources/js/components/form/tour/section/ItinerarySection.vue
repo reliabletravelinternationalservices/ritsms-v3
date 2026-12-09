@@ -5,11 +5,10 @@ import Input from '@/components/ui/input/Input.vue'
 import ButtonIcon from '@/components/ButtonIcon.vue'
 import { Icon } from '@iconify/vue'
 import { VueDraggable } from 'vue-draggable-plus'
-import { useTourFormProvider } from '@/provider/form/tour/tour-form-provider'
 import AppModal from '@/components/AppModal.vue'
-import { computed, ref } from 'vue'
 import { Pencil, Trash } from '@lucide/vue'
-import { generateId } from '@/lib/utils'
+import Label from '../../label.vue'
+import { useItineraryForm } from '@/composables/tour/useItineraryForm.js'
 
 interface Props {
     isLoading?: boolean
@@ -17,119 +16,29 @@ interface Props {
 
 defineProps<Props>()
 
+const {
+    form,
 
-const { form, getValidationError } = useTourFormProvider()
+    // State
+    openItineraryModal,
 
-const openItineraryModal = ref(false)
+    // Computed
+    selectedBatch,
 
-const selectedBatchIndex = ref<number | null>(null)
-const selectedItineraryId = ref<string | null>(null)
+    // Modal
+    openModal,
 
-const batchTitle = ref('')
+    // Batch CRUD
+    addItineraryBatch,
+    editItineraryBatch,
+    deleteItineraryBatch,
 
-const itineraryBatches = computed(() => form.itineraryBatch ?? [])
+    // Itinerary CRUD
+    addItinerary,
+    deleteItinerary,
 
-const selectedBatch = computed(() => {
-    if (selectedBatchIndex.value === null) return null
-
-    return itineraryBatches.value[selectedBatchIndex.value] ?? null
-})
-
-function openModal(value: boolean) {
-    openItineraryModal.value = value
-}
-
-// ==========================================
-// BATCH CRUD
-// ==========================================
-
-function addItineraryBatch() {
-    form.itineraryBatch ??= []
-
-    const index = form.itineraryBatch.push({
-        title: 'New Batch',
-        itinerary: [],
-    }) - 1
-
-    editItineraryBatch(index)
-}
-
-function editItineraryBatch(index: number) {
-    const batch = form.itineraryBatch?.[index]
-
-    if (!batch) return
-
-    selectedBatchIndex.value = index
-    batchTitle.value = batch.title
-
-    openModal(true)
-}
-
-function deleteItineraryBatch(index: number) {
-    const batches = form.itineraryBatch
-
-    if (!batches?.[index]) return
-
-    batches.splice(index, 1)
-
-    if (batches.length === 0) {
-        form.itineraryBatch = undefined
-        selectedBatchIndex.value = null
-        selectedItineraryId.value = null
-        openModal(false)
-        return
-    }
-
-    if (selectedBatchIndex.value === index) {
-        selectedBatchIndex.value = null
-        selectedItineraryId.value = null
-        openModal(false)
-    } else if (
-        selectedBatchIndex.value !== null &&
-        selectedBatchIndex.value > index
-    ) {
-        selectedBatchIndex.value--
-    }
-}
-
-// ==========================================
-// ITINERARY CRUD
-// ==========================================
-
-function addItinerary() {
-    if (!selectedBatch.value) return
-
-    const itinerary = selectedBatch.value.itinerary
-
-    itinerary.push({
-        _id: generateId(),
-        day_no: itinerary.length + 1,
-        title: '',
-    })
-}
-
-
-function deleteItinerary(id: string) {
-    if (!selectedBatch.value) return
-
-    const itinerary = selectedBatch.value.itinerary
-
-    const index = itinerary.findIndex(item => item._id === id)
-
-    if (index === -1) return
-
-    itinerary.splice(index, 1)
-
-    // Recalculate day numbers
-    itinerary.forEach((item, index) => {
-        item.day_no = index + 1
-    })
-
-    if (selectedItineraryId.value === id) {
-        selectedItineraryId.value = null
-    }
-}
-
+    getValidationError
+} = useItineraryForm()
 </script>
 
 <template>
@@ -225,11 +134,8 @@ function deleteItinerary(id: string) {
                             </div>
 
                             <!-- TITLE -->
-                            <div class="space-y-2">
-                                <label :for="`day-${itinerary._id}-title`" class="block text-sm text-muted-foreground">
-                                    Title <span class="text-red-600">*</span>
-                                </label>
-
+                            <div class="space-y-1">
+                                <Label :for="`day-${itinerary._id}-title`" title="Title" required />
                                 <Input :id="`day-${itinerary._id}-title`" v-model="itinerary.title"
                                     :disabled="isLoading" :placeholder="`Enter day ${itinerary.day_no} title`"
                                     class="font-roboto text-xs" />
@@ -238,11 +144,8 @@ function deleteItinerary(id: string) {
                             </div>
 
                             <!-- ACTIVITIES -->
-                            <div class="space-y-2">
-                                <label :for="`day-${itinerary._id}-activities`"
-                                    class="block text-sm text-muted-foreground">
-                                    Activities
-                                </label>
+                            <div class="space-y-1">
+                                <Label :for="`day-${itinerary._id}-activities`" title="Activities" />
 
                                 <TextArea v-model="itinerary.activities" :disabled="isLoading"
                                     placeholder="Enter activities" class="font-roboto text-xs" />

@@ -37,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->getLimit('packages');
         $this->getLimit('countries', 120);
         $this->getLimit('tours');
+        $this->getLimit('destinations');
         $this->getObserver();
         $this->getPolicy();
     }

@@ -20,7 +20,8 @@ import { TOUR_SECTION, TourSection, TourSectionState } from '@/provider/form/tou
 import { TourFormKey } from '@/provider/form/tour/tour-form-provider';
 import ItinerarySection from '@/components/form/tour/section/ItinerarySection.vue';
 import { useTourForm } from '@/composables/tour/useTourForm';
-import { DotIcon } from '@lucide/vue';
+import DestinationAndBadgeSection from '@/components/form/tour/section/DestinationAndBadgeSection.vue';
+
 
 
 
@@ -362,8 +363,9 @@ provide(TourFormKey, {
                         @click="setSection(TOUR_SECTION.OVERVIEW)" />
                     <NavButton :label="TOUR_SECTION.ITINERARIES" :active="isActive(TOUR_SECTION.ITINERARIES)"
                         @click="setSection(TOUR_SECTION.ITINERARIES)" />
-                    <NavButton :label="TOUR_SECTION.ROUTES" :active="isActive(TOUR_SECTION.ROUTES)"
-                        @click="setSection(TOUR_SECTION.ROUTES)" />
+                    <NavButton :label="TOUR_SECTION.DESTINATION_AND_BADGES"
+                        :active="isActive(TOUR_SECTION.DESTINATION_AND_BADGES)"
+                        @click="setSection(TOUR_SECTION.DESTINATION_AND_BADGES)" />
                     <NavButton :label="TOUR_SECTION.HOTELS" :active="isActive(TOUR_SECTION.HOTELS)"
                         @click="setSection(TOUR_SECTION.HOTELS)" />
                     <NavButton :label="TOUR_SECTION.PRICE_AND_SCHEDULE"
@@ -376,6 +378,7 @@ provide(TourFormKey, {
                 <FormField>
                     <OverviewSection v-if="isActive(TOUR_SECTION.OVERVIEW)" />
                     <ItinerarySection v-if="isActive(TOUR_SECTION.ITINERARIES)" />
+                    <DestinationAndBadgeSection v-if="isActive(TOUR_SECTION.DESTINATION_AND_BADGES)" />
                 </FormField>
             </FormBody>
         </FormMain>

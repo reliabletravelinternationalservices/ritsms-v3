@@ -13,3 +13,11 @@ export type DestinationWithLocations = Destination & {
     locations: DestinationLocation[];
 
 }
+
+
+
+export interface Destination2 {
+    id: number;
+    name: string;
+    parent_id: number | null
+}

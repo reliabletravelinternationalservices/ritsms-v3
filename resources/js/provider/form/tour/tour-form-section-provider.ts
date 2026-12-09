@@ -5,7 +5,7 @@ import type { Ref } from 'vue'
 export const TOUR_SECTION = {
     OVERVIEW: 'Overview',
     ITINERARIES: 'Itineraries',
-    ROUTES: 'Routes',
+    DESTINATION_AND_BADGES: 'Destinations',
     HOTELS: 'Hotels',
     PRICE_AND_SCHEDULE: 'Schedules',
     ASSETS_AND_IMAGES: 'Assets',

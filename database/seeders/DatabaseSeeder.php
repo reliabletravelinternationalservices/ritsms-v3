@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             UserSeeder::class,
+            DestinationSeeder::class,
+            LabelSeeder::class,
             CountrySeeder::class,
             TourSeeder::class,
             ClientSeeder::class,
@@ -26,7 +28,6 @@ class DatabaseSeeder extends Seeder
             ConversationSeeder::class,
             MessageSeeder::class,
             // PackageScheduleSeeder::class,
-            // DestinationSeeder::class,
             // DestinationLocationSeeder::class
         ]);
     }
