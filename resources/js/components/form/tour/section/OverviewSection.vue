@@ -5,7 +5,7 @@ import TiptapTextArea from '@/components/tiptap/TextArea.vue'
 import { Input } from '@/components/ui/input'
 import Textarea from '@/components/ui/textarea/Textarea.vue'
 import { useTourFormProvider } from '@/provider/form/tour/tour-form-provider'
-import Label from '../../label.vue'
+import Label from '../../Label.vue'
 
 const categories: SelectOption[] = [
     { label: 'Outbound Tour', value: 'outbound' },

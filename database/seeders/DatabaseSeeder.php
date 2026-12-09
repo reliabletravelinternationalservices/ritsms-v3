@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             DestinationSeeder::class,
-            LabelSeeder::class,
+            BadgeSeeder::class,
             CountrySeeder::class,
             TourSeeder::class,
             ClientSeeder::class,

@@ -29,8 +29,43 @@ export interface ItineraryBatch{
     itinerary: Itinerary[]
 }
 
+export interface SelectedDestination {
+    id: number
+    name: string
+    parent_id: number | null 
+}
+
+
+export interface Schedules {
+    price: string
+    discount_price: string
+    departure_date: string
+    return_date: string
+    min_pax: string
+    max_pax: string
+
+}
+
 
 export interface TourWithRelationship {
     overview: Overview,
-    itineraryBatch?: ItineraryBatch[],
+    itineraryBatch: ItineraryBatch[]
+    destinations: SelectedDestination[],
+}
+
+
+
+export interface TourForm {
+    name: string
+    duration: string
+    description: string
+    category: string
+    itinerary_type: string
+    highlights: string
+    inclusions: string
+    exclusions: string
+    policies: string
+    thumbnail: File | null
+    existing_thumbnail: string | null
+    remove_thumbnail: boolean
 }

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\DTOs\Tours;
 
+use Illuminate\Http\UploadedFile;
+
 class OverviewData
 {
     public function __construct(
         public string $name,
-        public ?string $badge,
         public ?string $description,
         public ?string $highlights,
         public ?string $inclusions,
@@ -18,22 +19,25 @@ class OverviewData
         public ?int $duration,
         public ?string $itinerary_type,
         public ?string $booking_deadline,
+        public ?UploadedFile $thumbnail,
+        public ?bool $remove_thumbnail,
     ) {}
 
     public static function from(array $data): self
     {
         return new self(
             name: $data['name'],
-            badge: $data['badge'] ?? null,
             description: $data['description'] ?? null,
             highlights: $data['highlights'] ?? null,
             inclusions: $data['inclusions'] ?? null,
             exclusions: $data['exclusions'] ?? null,
-            terms_and_conditions: $data['terms_and_conditions'] ?? null,
+            terms_and_conditions: $data['policies'] ?? null,
             category: $data['category'] ?? null,
             duration: $data['duration'] ?? null,
             itinerary_type: $data['itinerary_type'] ?? null,
             booking_deadline: $data['booking_deadline'] ?? null,
+            thumbnail: $data['thumbnail'] ?? null,
+            remove_thumbnail: $data['remove_thumbnail'] ?? null,
         );
     }
 
@@ -41,7 +45,6 @@ class OverviewData
     {
         return [
             'name' => $this->name,
-            'badge' => $this->badge,
             'description' => $this->description,
             'highlights' => $this->highlights,
             'inclusions' => $this->inclusions,
@@ -51,6 +54,7 @@ class OverviewData
             'duration' => $this->duration,
             'itinerary_type' => $this->itinerary_type,
             'booking_deadline' => $this->booking_deadline,
+            'thumbnail' => $this->thumbnail,
         ];
     }
 }

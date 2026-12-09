@@ -84,7 +84,7 @@ export const useItineraryForm = () => {
         batches.splice(index, 1)
 
         if (batches.length === 0) {
-            form.itineraryBatch = undefined
+            form.itineraryBatch = []
             selectedBatchIndex.value = null
             selectedItineraryId.value = null
             batchTitle.value = ''

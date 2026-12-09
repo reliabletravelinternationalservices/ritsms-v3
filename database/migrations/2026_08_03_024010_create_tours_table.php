@@ -29,7 +29,6 @@ return new class extends Migration
             $table->json('inclusions')->nullable();
             $table->json('exclusions')->nullable();
             $table->json('terms_and_conditions')->nullable();
-            $table->string('badge', 100)->nullable();
             $table->date('booking_deadline')->nullable();
             $table->text('notes')->nullable()
                 ->comment('For Internal Use Only - Not visible to customers');

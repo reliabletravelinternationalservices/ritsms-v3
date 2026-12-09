@@ -18,7 +18,7 @@ class TourService
     public function __construct(protected MediaService $mediaService) {}
 
 
-    public function createTourOverview(array $data)
+    public function createTour(array $data)
     {
         $data = OverviewData::from($data);
         return DB::transaction(function () use ($data) {

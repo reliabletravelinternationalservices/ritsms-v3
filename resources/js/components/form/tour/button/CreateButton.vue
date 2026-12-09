@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>()
 
 const buttonText = computed(() => {
-    return props.loading ? 'Saving...' : 'Save as Draft'
+    return props.loading ? 'Saving...' : 'Save'
 })
 
 </script>

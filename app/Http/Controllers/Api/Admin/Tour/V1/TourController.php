@@ -15,9 +15,9 @@ class TourController extends Controller
         protected TourService $service
     ) {}
 
-    public function storeOverview(CreateTourRequest $request): JsonResponse|TourResource
+    public function store(CreateTourRequest $request): JsonResponse|TourResource
     {
-        $tour = $this->service->createTourOverview($request->validated()['overview']);
+        $tour = $this->service->createTour($request->validated());
 
         if (!$tour) {
             return response()->json(Status::ERROR->withMessage('Failed to create tour overview.'), 500);

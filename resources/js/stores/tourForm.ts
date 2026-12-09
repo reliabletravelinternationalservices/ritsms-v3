@@ -205,11 +205,11 @@ export const useTourFormStore = defineStore('tour-form', () => {
           terms_and_conditions: tour.terms_and_conditions ?? '',
           inclusions: tour.inclusions ?? '',
           exclusions: tour.exclusions ?? '',
-          category: tour.category,
+          category: tour.category ?? '',
           visibility: tour.visibility?? 'private',
           state: tour.state?? 'draft',
           duration: String(tour.duration),
-          itinerary_type: tour.itinerary_type,
+          itinerary_type: tour.itinerary_type?? '',
           booking_deadline: tour.booking_deadline?? undefined
       }  
   }

@@ -21,6 +21,7 @@ import { TourFormKey } from '@/provider/form/tour/tour-form-provider';
 import ItinerarySection from '@/components/form/tour/section/ItinerarySection.vue';
 import { useTourForm } from '@/composables/tour/useTourForm';
 import DestinationAndBadgeSection from '@/components/form/tour/section/DestinationAndBadgeSection.vue';
+import PriceAndSchedule from '@/components/form/tour/section/PriceAndSchedule.vue';
 
 
 
@@ -366,8 +367,6 @@ provide(TourFormKey, {
                     <NavButton :label="TOUR_SECTION.DESTINATION_AND_BADGES"
                         :active="isActive(TOUR_SECTION.DESTINATION_AND_BADGES)"
                         @click="setSection(TOUR_SECTION.DESTINATION_AND_BADGES)" />
-                    <NavButton :label="TOUR_SECTION.HOTELS" :active="isActive(TOUR_SECTION.HOTELS)"
-                        @click="setSection(TOUR_SECTION.HOTELS)" />
                     <NavButton :label="TOUR_SECTION.PRICE_AND_SCHEDULE"
                         :active="isActive(TOUR_SECTION.PRICE_AND_SCHEDULE)"
                         @click="setSection(TOUR_SECTION.PRICE_AND_SCHEDULE)" />
@@ -379,6 +378,7 @@ provide(TourFormKey, {
                     <OverviewSection v-if="isActive(TOUR_SECTION.OVERVIEW)" />
                     <ItinerarySection v-if="isActive(TOUR_SECTION.ITINERARIES)" />
                     <DestinationAndBadgeSection v-if="isActive(TOUR_SECTION.DESTINATION_AND_BADGES)" />
+                    <PriceAndSchedule v-if="isActive(TOUR_SECTION.PRICE_AND_SCHEDULE)" />
                 </FormField>
             </FormBody>
         </FormMain>

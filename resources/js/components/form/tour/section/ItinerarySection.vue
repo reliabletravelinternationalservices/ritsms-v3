@@ -7,8 +7,8 @@ import { Icon } from '@iconify/vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import AppModal from '@/components/AppModal.vue'
 import { Pencil, Trash } from '@lucide/vue'
-import Label from '../../label.vue'
 import { useItineraryForm } from '@/composables/tour/useItineraryForm.js'
+import Label from '../../Label.vue'
 
 interface Props {
     isLoading?: boolean

@@ -1,14 +1,9 @@
-import { inject, type InjectionKey, type Ref } from 'vue'
+import { inject, type InjectionKey } from 'vue'
 import type { InertiaForm } from '@inertiajs/vue3'
-import type { TourWithRelationship } from '@/types/form/tour'
-import { ValidationErrors } from '@/types/response'
+import type { TourForm } from '@/types/form/tour'
 
 export interface TourFormProvider {
-    form: InertiaForm<TourWithRelationship>
-    validationErrors: Ref<ValidationErrors>
-    setValidationErrors?: (errors: ValidationErrors) => void
-    getValidationError?: (field: string) => string | undefined
-    clearValidationErrors?: () => void
+    form: InertiaForm<TourForm>
 }
 
 export const TourFormKey: InjectionKey<TourFormProvider> =

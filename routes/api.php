@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\Badge\V1\BadgeController;
 use App\Http\Controllers\Api\Admin\Destination\V1\DestinationController;
 use App\Http\Controllers\Api\Admin\Tour\V1\TourController;
 use App\Http\Controllers\Api\V1\Public\PackageController;
@@ -20,13 +21,17 @@ Route::prefix('api/v1')->name('api.v1.')->group(function () {
     // ADMIN
     Route::middleware('ensureAdminAuth')->group(function () {
         Route::controller(TourController::class)->group(function () {
-            Route::post('/store', 'storeOverview')->name('tours.store')->middleware('throttle:tours');
+            Route::post('/store', 'store')->name('tours.store')->middleware('throttle:tours');
         });
 
 
 
         Route::controller(DestinationController::class)->group(function () {
             Route::get('/destinations/search', 'searchDestination')->name('destinations.search')->middleware('throttle:destinations');
+        });
+
+        Route::controller(BadgeController::class)->group(function () {
+            Route::get('/badges/search', 'searchBadges')->name('badges.search')->middleware('throttle:badges');
         });
     });
 });

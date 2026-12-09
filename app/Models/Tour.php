@@ -34,7 +34,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array|null $inclusions
  * @property array|null $exclusions
  * @property array|null $terms_and_conditions
- * @property string|null $badge
  * @property \Illuminate\Support\Carbon|null $booking_deadline
  * @property string|null $notes
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -58,7 +57,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'inclusions',
     'exclusions',
     'terms_and_conditions',
-    'badge',
     'booking_deadline',
     'notes',
 ])]
@@ -142,6 +140,16 @@ class Tour extends Model
     }
 
 
+    // REFERENCE
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+
+    // PIVOTS
+
     public function destinations(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -150,6 +158,10 @@ class Tour extends Model
         )->withPivot('sort_order')
             ->orderByPivot('sort_order');
     }
+
+
+
+    // MORPHS
 
     public function badges(): MorphToMany
     {

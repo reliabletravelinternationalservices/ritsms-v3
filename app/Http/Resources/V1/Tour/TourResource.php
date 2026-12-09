@@ -22,7 +22,6 @@ class TourResource extends JsonResource
             'code' => $this->code,
             'slug' => $this->slug,
             'name' => $this->name,
-            'badge' => $this->badge,
             'notes' => $this->notes,
 
             // Classification

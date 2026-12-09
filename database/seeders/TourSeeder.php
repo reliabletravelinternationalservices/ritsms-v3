@@ -86,7 +86,6 @@ class TourSeeder extends Seeder
 
                 'description' => 'Experience Japan through the highlights of Tokyo and the iconic Mount Fuji area.',
 
-                'badge' => 'Popular',
                 'booking_deadline' => null,
                 'notes' => null,
             ],
@@ -150,7 +149,6 @@ class TourSeeder extends Seeder
 
                 'description' => 'Discover Seoul through a combination of Korean culture, historic landmarks, scenic destinations, and shopping.',
 
-                'badge' => 'Best Seller',
                 'booking_deadline' => null,
                 'notes' => null,
             ],

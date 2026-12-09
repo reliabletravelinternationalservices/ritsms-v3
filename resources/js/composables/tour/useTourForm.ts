@@ -1,7 +1,7 @@
 import { tourService } from '@/services/tourService';
-import { Overview as OverviewFormData, TourWithRelationship } from '@/types/form/tour';
-import { Response, ValidationErrors } from '@/types/response';
-import { Tour, TourWithRelationshipTables } from '@/types/tour';
+import { TourForm } from '@/types/form/tour';
+import { Response } from '@/types/response';
+import { Tour } from '@/types/tour';
 import { router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -13,90 +13,88 @@ export const useTourForm = () => {
 
     // =============================================
     // OVERVIEW FORM
-    const form = useForm<TourWithRelationship>({
-        overview: {
-            name: '',
-            badge: '',
-            description: '',
-            highlights: '',
-            terms_and_conditions: '',
-            visibility: '',
-            state: '',
-            inclusions: '',
-            exclusions: '',
-            category: '',
-            duration: '',
-            itinerary_type: '',
-            booking_deadline: '',
-        },
-        itineraryBatch: undefined
+    const form = useForm<TourForm>({
+        name: '',
+        duration: '',
+        description: '',
+        category: '',
+        itinerary_type: '',
+        highlights: '',
+        inclusions: '',
+        exclusions: '',
+        policies: '',
+        thumbnail: null,
+        existing_thumbnail: null,
+        remove_thumbnail: false,
     })
-
-    const validationErrors = ref<ValidationErrors>({})
+    
     const isSaving = ref(false);
-
+    const isPreview = ref(false);
 
     // FILL OVERVIEW FORM
-    const fill = (tour: TourWithRelationshipTables) => {
-        const data: OverviewFormData = {
-            name: tour.name,
-            badge: tour.badge ?? '',
-            description: tour.description ?? '',
-            highlights: tour.highlights ?? '',
-            terms_and_conditions: tour.terms_and_conditions ?? '',
-            visibility: tour.visibility,
-            state: tour.state,
-            inclusions: tour.inclusions ?? '',
-            exclusions: tour.exclusions ?? '',
-            category: tour.category ?? '',
-            duration: tour.duration ? String(tour.duration) : '',
-            itinerary_type: tour.itinerary_type ?? '',
-            booking_deadline: tour.booking_deadline ?? '',
+    // const fill = (tour: TourWithRelationshipTables) => {
+    //     const data: OverviewFormData = {
+    //         name: tour.name,
+    //         badge: tour.badge ?? '',
+    //         description: tour.description ?? '',
+    //         highlights: tour.highlights ?? '',
+    //         terms_and_conditions: tour.terms_and_conditions ?? '',
+    //         visibility: tour.visibility,
+    //         state: tour.state,
+    //         inclusions: tour.inclusions ?? '',
+    //         exclusions: tour.exclusions ?? '',
+    //         category: tour.category ?? '',
+    //         duration: tour.duration ? String(tour.duration) : '',
+    //         itinerary_type: tour.itinerary_type ?? '',
+    //         booking_deadline: tour.booking_deadline ?? '',
+    //     }
+
+    //     form.defaults({
+    //         overview: data,
+    //         itineraryBatch: undefined
+    //     })
+
+    //     form.reset()
+    //     form.clearErrors()
+    // }
+
+
+
+    const openPreview = () =>{
+        isPreview.value = true
+    }
+
+
+    const processData = (data: TourForm)=>{
+        return {
+            name: data.name,
+            duration: parseInt(data.duration),
+            description: data.description,
+            category: data.category,
+            itinerary_type: data.itinerary_type,
+            highlights: data.highlights,
+            inclusions: data.inclusions,
+            exclusions: data.exclusions,
+            policies: data.policies,
+            thumbnail: data.thumbnail,
+            remove_thumbnail: data.remove_thumbnail,
         }
-
-        form.defaults({
-            overview: data,
-            itineraryBatch: undefined
-        })
-
-        form.reset()
-        form.clearErrors()
     }
-
 
     // =============================================
-    function setValidationErrors(errors: ValidationErrors) {
-        validationErrors.value = errors
-    }
-
-    function getValidationError(field: string): string | undefined {
-        return validationErrors.value[field]?.[0]
-    }
-
-    function clearValidationErrors() {
-        validationErrors.value = {}
-    }
-
-
-
-
-    // =============================================
-    // CREATE DRAFT TOUR
-    async function createDraftTour() {
+    // SAVE DRAFT TOUR
+    async function saveTour() {
         if (isSaving.value || !form.isDirty) return
 
         isSaving.value = true
-        clearValidationErrors()
 
         try {
-            const result = await create(form.data())
+            const result = await create(processData(form.data()))
 
             if (result.success) {
                 toast.success('Tour created as a draft.')
 
-                router.visit(route('admin.tours.edit.index', {
-                    tour: result.data!.id,
-                }))
+                router.visit(route('admin.tours'))
 
                 return
             }
@@ -105,7 +103,6 @@ export const useTourForm = () => {
 
             if (axios.isAxiosError(error) && error.response?.status === 422) {
                 toast.error('Please check the form for errors.')
-                setValidationErrors(error.response.data.errors)
             } else {
                 toast.error('Something went wrong. Please try again.')
             }
@@ -119,9 +116,9 @@ export const useTourForm = () => {
 
 
     // SERVICE ASYNC METHODS
-    async function create (data: TourWithRelationship) {
+    async function create (data: Record<string, any>) {
         try {
-            const response = await tourService.createTourOverview(data)
+            const response = await tourService.createTour(data)
             const result: Response<Tour> = {
                 success: true,
                 data: response.data
@@ -143,12 +140,9 @@ export const useTourForm = () => {
 
     return { 
         form,
-        validationErrors,
         isSaving,
-        fill,
-        setValidationErrors,
-        getValidationError,
-        clearValidationErrors,
-        createDraftTour,
+        saveTour,
+        isPreview,
+        openPreview,
     };
 };
