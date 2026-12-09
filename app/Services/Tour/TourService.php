@@ -30,7 +30,7 @@ class TourService
         });
     }
 
-    public function updateTourOverview(Tour $tour, array $data)
+    public function updateTour(Tour $tour, array $data)
     {
         $data = OverviewData::from($data);
         return DB::transaction(function () use ($tour, $data) {

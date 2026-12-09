@@ -39,7 +39,7 @@ class TourResource extends JsonResource
             'description' => $this->description,
             'terms_and_conditions' => $this->terms_and_conditions,
             'booking_deadline' => $this->booking_deadline,
-
+            'thumbnail' => $this->$this->thumbnail,
 
             // Relationships
             // 'transportations' => TransportationResource::collection(
