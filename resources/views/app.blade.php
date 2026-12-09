@@ -8,8 +8,13 @@
         @include('partials.google-ads')
     @endif
 
+    {{-- adsense meta tag --}}
+    <meta name="google-adsense-account" content="ca-pub-5822645199797403">
+    {{--  --}}
+    
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link
