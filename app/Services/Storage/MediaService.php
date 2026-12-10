@@ -2,6 +2,7 @@
 
 namespace App\Services\Storage;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Enums\Storage\Collection;
 use App\Enums\Storage\Disk;
 use App\Models\Media;
@@ -57,12 +58,68 @@ class MediaService
                 altText: $altText,
             );
         } catch (\Throwable $exception) {
-            $this->deleteFile($path, $disk);
+            $this->deleteFile($path, $disk->value);
 
             throw $exception;
         }
     }
 
+    public function update(
+        ?UploadedFile $file,
+        Model $model,
+        Collection $collection,
+        Disk $disk,
+        bool $removeExisting = false,
+        ?string $name = null,
+        ?string $altText = null,
+    ): ?Media {
+        $existingMedia = $model->morphMany(Media::class, 'mediable')
+            ->where('collection', $collection->value)
+            ->get();
+
+        // No new upload.
+        if (!$file) {
+            if ($removeExisting) {
+                $this->deleteExistingMedia($existingMedia);
+
+                return null;
+            }
+
+            return $existingMedia->first();
+        }
+
+        // Upload new media first.
+        $newMedia = $this->store(
+            file: $file,
+            model: $model,
+            collection: $collection,
+            disk: $disk,
+            name: $name,
+            altText: $altText,
+        );
+
+        // Always delete previous media after successful upload.
+        $this->deleteExistingMedia($existingMedia);
+
+        return $newMedia;
+    }
+
+
+
+    private function deleteExistingMedia(EloquentCollection $mediaItems): void
+    {
+        foreach ($mediaItems as $media) {
+            $deleted = $this->deleteFile($media->path, $media->disk);
+
+            if (!$deleted && Storage::disk($media->disk)->exists($media->path)) {
+                throw new RuntimeException(
+                    "Unable to delete media file: {$media->path}"
+                );
+            }
+
+            $media->delete();
+        }
+    }
     // ==========================================
     // ORIGINAL FILE INFORMATION
     // ==========================================
@@ -207,8 +264,8 @@ class MediaService
 
     private function deleteFile(
         string $path,
-        Disk $disk,
-    ): void {
-        Storage::disk($disk->value)->delete($path);
+        string $disk,
+    ): bool {
+        return Storage::disk($disk)->delete($path);
     }
 }

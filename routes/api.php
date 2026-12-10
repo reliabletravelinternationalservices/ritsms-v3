@@ -22,7 +22,7 @@ Route::prefix('api/v1')->name('api.v1.')->group(function () {
     Route::middleware('ensureAdminAuth')->group(function () {
         Route::controller(TourController::class)->prefix('tours')->group(function () {
             Route::post('/store', 'store')->name('tours.store')->middleware('throttle:tours');
-            Route::post('/update', 'update')->name('tours.update')->middleware('throttle:tours');
+            Route::post('/{tour}/update', 'update')->name('tours.update')->middleware('throttle:tours');
         });
 
 

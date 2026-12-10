@@ -8,8 +8,8 @@ use App\Enums\Storage\Collection;
 use App\Enums\Storage\Disk;
 use App\Enums\Tour\State;
 use App\Enums\Tour\Visibility;
+use App\Http\Resources\V1\Tour\TourResource;
 use App\Models\Tour;
-use App\Services\Storage\FileStorageService;
 use App\Services\Storage\MediaService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -19,35 +19,57 @@ class TourService
 {
     public function __construct(protected MediaService $service) {}
 
-
     public function createTour(array $data)
     {
         $data = OverviewData::from($data);
+
         return DB::transaction(function () use ($data) {
 
-            $tour =  Tour::create([
+            $tour = Tour::create([
                 ...$data->toArray(),
                 'code' => generateCode(CodePrefix::TOUR, Tour::class),
                 'slug' => generateSlug($data->name, Tour::class),
             ]);
 
-            $this->service->store(
-                file: $data->thumbnail(),
+            if ($data->thumbnail !== null) {
+                $this->service->store(
+                    file: $data->thumbnail,
+                    model: $tour,
+                    collection: Collection::THUMBNAIL,
+                    disk: Disk::PUBLIC,
+                );
+            }
+
+            return $tour;
+        });
+    }
+
+
+    public function updateTour(Tour $tour, array $data): Tour
+    {
+        $data = OverviewData::from($data);
+
+        return DB::transaction(function () use ($tour, $data): Tour {
+            $tour->update($data->toArray());
+            $this->service->update(
+                file: $data->thumbnail,
                 model: $tour,
                 collection: Collection::THUMBNAIL,
                 disk: Disk::PUBLIC,
+                removeExisting: $data->remove_thumbnail,
             );
+            $tour->refresh();
+            return $tour->load(['thumbnail']);
         });
     }
 
-    public function updateTour(Tour $tour, array $data)
-    {
-        $data = OverviewData::from($data);
-        return DB::transaction(function () use ($tour, $data) {
-            return $tour->update($data->toArray());
-        });
-    }
 
+
+    // public function getTour(Tour $tour)
+    // {
+    //     $tour->load('thumbnail');
+    //     return TourResource::make($tour);
+    // }
 
 
     /*
@@ -394,13 +416,6 @@ class TourService
             ->where('slug', $slug)
             ->whereNull('deleted_at')
             ->firstOrFail();
-    }
-
-    public function getTour(Tour $tour, array $relationships = []): Tour
-    {
-        abort_if($tour->trashed(), 404);
-
-        return $tour->load($relationships);
     }
 
     /*

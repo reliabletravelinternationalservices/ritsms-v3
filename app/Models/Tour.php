@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Storage\Collection;
 use App\Enums\Tour\Category;
 use App\Enums\Tour\ItineraryType;
 use App\Enums\Tour\State;
 use App\Enums\Tour\TourType;
 use App\Enums\Tour\Visibility;
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -60,6 +65,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'booking_deadline',
     'notes',
 ])]
+
+
 class Tour extends Model
 {
     use SoftDeletes;
@@ -154,6 +161,11 @@ class Tour extends Model
             ->orderByPivot('sort_order');
     }
 
+    public function thumbnail(): MorphOne
+    {
+        return $this->morphOne(Media::class, 'mediable')
+            ->where('collection', Collection::THUMBNAIL->value);
+    }
 
 
     // MORPHS
@@ -163,6 +175,8 @@ class Tour extends Model
         return $this->morphToMany(Badge::class, 'badgeable')
             ->withTimestamps();
     }
+
+
 
     public function media(): MorphMany
     {

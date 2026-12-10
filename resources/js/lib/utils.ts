@@ -494,16 +494,20 @@ export const updatePagination = <T>(
 };
 
 
-export const processAsFormData=(data: Record<string, any>)=>{
-        const formData = new FormData()
+export const processAsFormData = (data: Record<string, unknown>): FormData => {
+    const formData = new FormData()
 
-        Object.entries(data).forEach(([key, value]) => {
-            if (value instanceof File) {
-                formData.append(key, value)
-            } else if (value !== null && value !== undefined) {
-                formData.append(key, String(value))
-            }
-        })
+    Object.entries(data).forEach(([key, value]) => {
+        if (value instanceof File || value instanceof Blob) {
+            formData.append(key, value)
+        } else if (typeof value === 'boolean') {
+            formData.append(key, value ? '1' : '0')
+        } else if (value === null || value === undefined) {
+            formData.append(key, '')
+        } else {
+            formData.append(key, String(value))
+        }
+    })
 
-        return formData;
+    return formData
 }

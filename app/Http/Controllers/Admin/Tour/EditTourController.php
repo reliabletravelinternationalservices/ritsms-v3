@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Admin\Tour;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tour\TourRequestOld;
+use App\Http\Resources\V1\Tour\TourResource;
 use App\Models\Country;
 use App\Models\Tour;
-use App\Services\MediaService;
+use App\Services\Storage\MediaService;
 use App\Services\Tour\TourService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,24 +19,30 @@ class EditTourController extends Controller
 {
     public function __construct(
         protected MediaService $service,
-        protected TourService $tourService
     ) {}
 
     public function index(Tour $tour): Response
     {
-        $tour = $this->tourService->getTour($tour, ['itineraries', 'routes', 'hotels', 'departures',  'media']);
-
-        $countries = Country::query()
-            ->select([
-                'id',
-                'name',
-            ])
-            ->orderBy('name')
-            ->get();
+        $tour->load('thumbnail');
 
         return Inertia::render('admin/tour/EditTour', [
-            'tour' => $tour,
-            'countries' => $countries,
+            'tour' => [
+                ...$tour->only([
+                    'id',
+                    'name',
+                    'duration',
+                    'description',
+                    'category',
+                    'itinerary_type',
+                    'highlights',
+                    'inclusions',
+                    'exclusions',
+                    'terms_and_conditions',
+                    'booking_deadline',
+                ]),
+
+                'existing_thumbnail' => $tour->thumbnail?->url,
+            ],
         ]);
     }
 

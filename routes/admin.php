@@ -152,8 +152,6 @@ Route::domain(config('domain.admin'))->group(function () {
 
                 Route::controller(EditTourController::class)->group(function () {
                     Route::get('{tour}/edit', 'index')->name('tours.edit.index');
-                    Route::put('/update/{tour}', 'update')->name('tours.update');
-                    Route::patch('/status/{tour}', 'updateStatus')->name('tours.update.status');
                 });
 
                 Route::controller(DeleteTourController::class)->group(function () {

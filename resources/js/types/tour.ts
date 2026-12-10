@@ -34,10 +34,24 @@ export interface Tour {
     terms_and_conditions: string | null;
     booking_deadline: string | null;
     notes: string | null;
+    thumbnail: Thumbnail | null
     
     deleted_at?: string | null;
     created_at?: string | null;
     updated_at?: string | null;
+}
+
+export interface Thumbnail {
+    id: number
+    uuid: string
+    file_name: string
+    original_name: string
+    mime_type: string
+    size: number
+    url: string | null
+    alt_text: string | null
+    width: number | null
+    height: number | null
 }
 
 export interface Itinerary {
@@ -108,4 +122,22 @@ export type TourWithDepartures = Tour & {
 
 export type TourWithMedia = Tour & {
     media: Media[]
+}
+
+
+
+
+export interface TourFormData {
+    id: number
+    name: string
+    duration: number | null
+    description: string | null
+    category: string | null
+    itinerary_type: string | null
+    highlights: string | null
+    inclusions: string | null
+    exclusions: string | null
+    terms_and_conditions: string | null
+    booking_deadline: string | null
+    existing_thumbnail: string | null
 }

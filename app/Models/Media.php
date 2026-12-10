@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\Storage;
 
 #[Table('media')]
 #[Fillable([
@@ -33,6 +36,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
     'sort_order',
 ])]
+
+#[Appends([
+    'url',
+])]
 class Media extends Model
 {
 
@@ -47,5 +54,18 @@ class Media extends Model
     public function mediable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+
+
+
+    // APPENDS
+    protected function url(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => filled($this->path) && filled($this->disk)
+                ? Storage::disk($this->disk)->url($this->path)
+                : null,
+        );
     }
 }
