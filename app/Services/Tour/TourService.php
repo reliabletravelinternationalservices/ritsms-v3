@@ -4,29 +4,39 @@ namespace App\Services\Tour;
 
 use App\DTOs\Tours\OverviewData;
 use App\Enums\Generators\CodePrefix;
-use App\Enums\Image\Collection;
+use App\Enums\Storage\Collection;
+use App\Enums\Storage\Disk;
 use App\Enums\Tour\State;
 use App\Enums\Tour\Visibility;
 use App\Models\Tour;
-use App\Services\MediaService;
+use App\Services\Storage\FileStorageService;
+use App\Services\Storage\MediaService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class TourService
 {
-    public function __construct(protected MediaService $mediaService) {}
+    public function __construct(protected MediaService $service) {}
 
 
     public function createTour(array $data)
     {
         $data = OverviewData::from($data);
         return DB::transaction(function () use ($data) {
-            return Tour::create([
+
+            $tour =  Tour::create([
                 ...$data->toArray(),
                 'code' => generateCode(CodePrefix::TOUR, Tour::class),
                 'slug' => generateSlug($data->name, Tour::class),
             ]);
+
+            $this->service->store(
+                file: $data->thumbnail(),
+                model: $tour,
+                collection: Collection::THUMBNAIL,
+                disk: Disk::PUBLIC,
+            );
         });
     }
 
@@ -93,21 +103,21 @@ class TourService
         ]);
     }
 
-    public function forceDelete(Tour $tour)
-    {
-        $tour->load('media');
+    // public function forceDelete(Tour $tour)
+    // {
+    //     $tour->load('media');
 
-        $mediaIDs = $tour->media->pluck('id')->toArray();
+    //     $mediaIDs = $tour->media->pluck('id')->toArray();
 
-        $tour->update([
-            'state' => State::ARCHIVED->value,
-            'visibility' => Visibility::PRIVATE->value,
-        ]);
+    //     $tour->update([
+    //         'state' => State::ARCHIVED->value,
+    //         'visibility' => Visibility::PRIVATE->value,
+    //     ]);
 
-        $tour->forceDelete();
+    //     $tour->forceDelete();
 
-        $this->deleteMediaById($tour, $mediaIDs);
-    }
+    //     $this->deleteMediaById($tour, $mediaIDs);
+    // }
 
     /*
     |--------------------------------------------------------------------------------------
@@ -162,85 +172,85 @@ class TourService
     | UPDATE MULTIPLE IMAGES
     |--------------------------------------------------------------------------------------
     */
-    public function updateMultipleImages(Tour $tour, array $data)
-    {
-        $directory = $this->mediaService->getTourFolderPath($tour->id, Collection::GALLERY);
+    // public function updateMultipleImages(Tour $tour, array $data)
+    // {
+    //     $directory = $this->mediaService->getTourFolderPath($tour->id, Collection::GALLERY);
 
-        $existingImageCount = $tour->media()->where('type', 'image')->count();
-        foreach ($data as $index => $image) {
+    //     $existingImageCount = $tour->media()->where('type', 'image')->count();
+    //     foreach ($data as $index => $image) {
 
-            $orderNumber = $existingImageCount + ($index + 1);
-            $this->createMedia(
-                $tour,
-                $image,
-                'image',
-                $orderNumber
-            );
-        }
-    }
+    //         $orderNumber = $existingImageCount + ($index + 1);
+    //         $this->createMedia(
+    //             $tour,
+    //             $image,
+    //             'image',
+    //             $orderNumber
+    //         );
+    //     }
+    // }
 
     /*
     |--------------------------------------------------------------------------------------
     | CREATE VIDEO
     |--------------------------------------------------------------------------------------
     */
-    public function createVideo(Tour $tour, UploadedFile $file, int $orderNumber = 1)
-    {
-        $this->createMedia(
-            $tour,
-            $file,
-            'video',
-            $orderNumber,
-            true,
-        );
-    }
+    // public function createVideo(Tour $tour, UploadedFile $file, int $orderNumber = 1)
+    // {
+    //     $this->createMedia(
+    //         $tour,
+    //         $file,
+    //         'video',
+    //         $orderNumber,
+    //         true,
+    //     );
+    // }
 
     /*
     |--------------------------------------------------------------------------------------
     | CREATE MEDIA
     |--------------------------------------------------------------------------------------
     */
-    public function createMedia(
-        Tour $tour,
-        UploadedFile $file,
-        string $type = 'image' | 'video',
-        int $orderNumber = 1,
-        bool $includeSize = false,
-    ) {
+    // public function createMedia(
+    //     Tour $tour,
+    //     UploadedFile $file,
+    //     string $type = 'image' | 'video',
+    //     int $orderNumber = 1,
+    //     bool $includeSize = false,
+    // ) {
 
-        $collection = '';
-        $path = '';
+    //     $collection = '';
+    //     $path = '';
 
-        if ($type == 'image') {
-            $collection = Collection::GALLERY;
-            $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
+    //     if ($type == 'image') {
+    //         $collection = Collection::GALLERY;
+    //         $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
 
-            $path = $this->mediaService->storeImage(
-                $file,
-                $directory,
-            );
-        } else {
-            $collection = Collection::VIDEO;
-            $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
-            $path = $this->mediaService->storeVideo(
-                $file,
-                $directory,
-            );
-        }
+    //         $path = $this->mediaService->storeImage(
+    //             $file,
+    //             $directory,
+    //         );
+    //     } else {
+    //         $collection = Collection::VIDEO;
+    //         $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
+    //         $path = $this->mediaService->storeVideo(
+    //             $file,
+    //             $directory,
+    //         );
+    //     }
 
-        $size = $includeSize ? Storage::disk('public')->size($path) : null;
-        $tour->media()->create([
-            'collection' => $collection,
-            'file_name' => basename($path),
-            'file_path' => $path,
-            'alt_text' => basename($path),
-            'disk' => 'public',
-            'type' => $type,
-            'mime_type' => $file->getMimeType(),
-            'size' => $size,
-            'order' => $orderNumber,
-        ]);
-    }
+    //     $size = $includeSize ? Storage::disk('public')->size($path) : null;
+    //     $tour->media()->create([
+    //         'collection' => $collection,
+    //         'file_name' => basename($path),
+    //         'file_path' => $path,
+    //         'alt_text' => basename($path),
+    //         'disk' => 'public',
+    //         'type' => $type,
+    //         'mime_type' => $file->getMimeType(),
+    //         'size' => $size,
+    //         'order' => $orderNumber,
+    //     ]);
+    // }
 
     /*
     |--------------------------------------------------------------------------------------
@@ -273,27 +283,27 @@ class TourService
     | DELETE MEDIA BY ID
     |--------------------------------------------------------------------------------------
     */
-    public function deleteMediaById(Tour $tour, array $data)
-    {
-        $media = $tour->media()->whereIn('id', $data)->get();
-        $tour->media()->whereIn('id', $data)->delete();
+    // public function deleteMediaById(Tour $tour, array $data)
+    // {
+    //     $media = $tour->media()->whereIn('id', $data)->get();
+    //     $tour->media()->whereIn('id', $data)->delete();
 
-        foreach ($media as $item) {
-            if ($item->type === 'image') {
-                $this->mediaService->deleteImage($item->file_path, $item->disk);
+    //     foreach ($media as $item) {
+    //         if ($item->type === 'image') {
+    //             $this->mediaService->deleteImage($item->file_path, $item->disk);
 
-                continue;
-            }
+    //             continue;
+    //         }
 
-            if ($item->type === 'video') {
-                $this->mediaService->deleteVideo($item->file_path, $item->disk);
+    //         if ($item->type === 'video') {
+    //             $this->mediaService->deleteVideo($item->file_path, $item->disk);
 
-                continue;
-            }
+    //             continue;
+    //         }
 
-            $this->mediaService->delete($item->file_path, $item->disk);
-        }
-    }
+    //         $this->mediaService->delete($item->file_path, $item->disk);
+    //     }
+    // }
 
     /*
     |------------------------------------------------------------------------------------------

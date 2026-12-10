@@ -118,11 +118,6 @@ class Tour extends Model
         return $this->hasMany(TourHotel::class);
     }
 
-    public function media(): MorphMany
-    {
-        return $this->morphMany(Media::class, 'mediable')
-            ->orderBy('order_number');
-    }
 
     public function groups(): BelongsToMany
     {
@@ -167,5 +162,11 @@ class Tour extends Model
     {
         return $this->morphToMany(Badge::class, 'badgeable')
             ->withTimestamps();
+    }
+
+    public function media(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable')
+            ->orderBy('sort_order');
     }
 }

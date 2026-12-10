@@ -11,37 +11,50 @@ return new class extends Migration
      */
     public function up(): void
     {
+
         Schema::create('media', function (Blueprint $table) {
             $table->id();
 
+            // Identity
+            $table->uuid('uuid')->unique();
+
+            // Polymorphic relationship
             $table->morphs('mediable');
 
-            $table->string('collection')->default('default');
-
+            // File information
+            $table->string('name')->nullable();
             $table->string('file_name');
-            $table->string('file_path');
+            $table->string('original_name');
 
-            $table->enum('disk', [
-                'local',
-                'public',
-                'cloudinary',
-                's3',
-            ])->default('public');
+            $table->string('mime_type', 127);
+            $table->string('extension', 20)->nullable();
+            $table->unsignedBigInteger('size');
 
-            $table->enum('type', [
-                'image',
-                'video',
-                'document',
-                'audio',
-            ])->default('image');
+            // Original file information
+            $table->string('original_mime_type', 127)->nullable();
+            $table->string('original_extension', 20)->nullable();
+            $table->unsignedBigInteger('original_size')->nullable();
 
-            $table->string('mime_type')->nullable();
-            $table->unsignedBigInteger('size')->nullable();
+            // Storage
+            $table->string('disk', 50)->default('local');
+            $table->text('path');
 
+            // Media metadata
+            $table->string('collection', 100)->default('default');
             $table->string('alt_text')->nullable();
-            $table->unsignedInteger('order_number')->default(0);
+
+            $table->unsignedInteger('width')->nullable();
+            $table->unsignedInteger('height')->nullable();
+            $table->unsignedInteger('duration_seconds')->nullable();
+
+            // Management
+            $table->unsignedInteger('sort_order')->default(0);
 
             $table->timestamps();
+            $table->softDeletes();
+
+            // Indexes
+            $table->index(['collection', 'sort_order']);
         });
     }
 

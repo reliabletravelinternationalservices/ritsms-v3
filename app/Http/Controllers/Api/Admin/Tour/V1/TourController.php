@@ -11,6 +11,7 @@ use App\Http\Resources\V1\Tour\TourResource;
 use App\Models\Tour;
 use App\Services\Tour\TourService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class TourController extends Controller
 {
@@ -18,15 +19,16 @@ class TourController extends Controller
         protected TourService $service
     ) {}
 
-    public function store(TourRequest $request): JsonResponse|TourResource
+    public function store(Request $request): JsonResponse|TourResource
     {
+        dd($request->all());
         $tour = $this->service->createTour($request->validated());
 
         if (!$tour) {
-            return response()->json(Status::ERROR->withMessage('Failed to create tour overview.'), 500);
+            return response()->json(Status::ERROR->withMessage('Failed to create tour.'), 500);
         }
 
-        return TourResource::make($tour)->additional(Status::SUCCESS->withMessage('Tour overview created successfully.'));
+        return TourResource::make($tour)->additional(Status::SUCCESS->withMessage('Tour created successfully.'));
     }
 
 
@@ -36,9 +38,9 @@ class TourController extends Controller
         $tour = $this->service->updateTour($tour, $request->validated());
 
         if (!$tour) {
-            return response()->json(Status::ERROR->withMessage('Failed to create tour overview.'), 500);
+            return response()->json(Status::ERROR->withMessage('Failed to update tour.'), 500);
         }
 
-        return TourResource::make($tour)->additional(Status::SUCCESS->withMessage('Tour overview created successfully.'));
+        return TourResource::make($tour)->additional(Status::SUCCESS->withMessage('Tour updated successfully.'));
     }
 }

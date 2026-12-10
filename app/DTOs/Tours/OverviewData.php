@@ -54,7 +54,11 @@ class OverviewData
             'duration' => $this->duration,
             'itinerary_type' => $this->itinerary_type,
             'booking_deadline' => $this->booking_deadline,
-            'thumbnail' => $this->thumbnail,
         ];
+    }
+
+    public function thumbnail(): UploadedFile
+    {
+        return $this->thumbnail;
     }
 }

@@ -2,15 +2,15 @@
 
 namespace App\Enums\Storage;
 
-enum StorageLocation: string
+enum Disk: string
 {
-    case PRIVATE = 'private';
+    case PRIVATE = 'local';
     case PUBLIC = 'r2';
 
     public function disk(): string
     {
         return match ($this) {
-            self::PRIVATE => 'private',
+            self::PRIVATE => 'local',
             self::PUBLIC => 'r2',
         };
     }

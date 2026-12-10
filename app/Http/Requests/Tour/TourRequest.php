@@ -75,11 +75,6 @@ class TourRequest extends FormRequest
                 Rule::enum(ItineraryType::class),
             ],
 
-            'existing_thumbnail' => [
-                'nullable',
-                'string',
-            ],
-
             'thumbnail' => [
                 'nullable',
                 'image',

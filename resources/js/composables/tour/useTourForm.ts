@@ -66,6 +66,7 @@ export const useTourForm = () => {
 
 
     const processData = (data: TourForm)=>{
+        console.log(data.thumbnail instanceof File) // true
         return {
             name: data.name,
             duration: parseInt(data.duration),

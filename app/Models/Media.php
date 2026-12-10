@@ -1,33 +1,46 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+#[Table('media')]
+#[Fillable([
+    'uuid',
+    'name',
+    'file_name',
+    'original_name',
+    'mime_type',
+    'extension',
+    'size',
+    // private files only
+    'original_mime_type',
+    'original_extension',
+    'original_size',
+    // ----
+    'disk',
+    'path',
+    'collection',
+    'alt_text',
+    'width',
+    'height',
+    'duration_seconds',
+
+    'sort_order',
+])]
 class Media extends Model
 {
-    protected $table = 'media';
-
-    protected $fillable = [
-        'mediable_id',
-        'mediable_type',
-        'collection',
-        'file_name',
-        'file_path',
-        'disk',
-        'type',
-        'mime_type',
-        'size',
-        'alt_text',
-        'order_number',
-    ];
 
     protected function casts(): array
     {
         return [
             'size' => 'integer',
-            'order_number' => 'integer',
+            'sort_order' => 'integer',
         ];
     }
 
