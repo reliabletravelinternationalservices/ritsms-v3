@@ -23,7 +23,7 @@ const emit = defineEmits<{
 
 <template>
     <div class="relative w-full rounded-md" :class="props.class">
-        <Icon icon="lucide:search" class="absolute left-3 top-5 size-6 -translate-y-1/2 text-muted-foreground" />
+        <Icon icon="lucide:search" class="absolute left-3 top-5 size-5 -translate-y-1/2 text-muted-foreground" />
 
         <Input :model-value="modelValue" :placeholder="placeholder" :disabled="disabled" class="pl-10 w-full"
             @update:model-value=" emit('update:modelValue', $event as string)" />

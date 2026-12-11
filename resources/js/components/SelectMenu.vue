@@ -6,7 +6,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select'
-import { AcceptableValue } from 'reka-ui'
+
+import type { AcceptableValue } from 'reka-ui'
 import { X } from '@lucide/vue'
 
 export interface SelectOption {
@@ -31,59 +32,41 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-    'update:model-value': [value: string]
+    'update:modelValue': [value: string]
     change: [value: string]
 }>()
 
-const handleChange = (value: AcceptableValue) => {
-    const newValue = value as string
+function handleChange(value: AcceptableValue) {
+    if (typeof value !== 'string') return
 
-    emit('update:model-value', newValue)
-    emit('change', newValue)
+    emit('update:modelValue', value)
+    emit('change', value)
 }
 
-const clearValue = (event: MouseEvent) => {
-    console.log(props.enableClear)
+function clearValue(event: MouseEvent) {
     event.preventDefault()
     event.stopPropagation()
 
-    emit('update:model-value', '')
+    emit('update:modelValue', '')
     emit('change', '')
 }
-
 </script>
 
 <template>
-    <Select
-        :model-value="props.modelValue"
-        :disabled="props.disabled"
-        @update:model-value="handleChange"
-    >
-        <SelectTrigger
-            class="w-full"
-            :class="props.class"
-        >
+    <Select :model-value="props.modelValue" :disabled="props.disabled" @update:model-value="handleChange">
+        <SelectTrigger class="w-full" :class="props.class">
             <SelectValue :placeholder="props.placeholder" />
 
-            <button
-                v-if="props.enableClear && props.modelValue"
-                type="button"
-                class="ml-auto shrink-0 opacity-50 transition-opacity hover:opacity-100"
-                :disabled="props.disabled"
-                @pointerdown.stop
-                @click="clearValue"
-            >
+            <button v-if="props.enableClear && props.modelValue" type="button" aria-label="Clear selection"
+                title="Clear selection"
+                class="ml-auto shrink-0 rounded-sm opacity-50 transition-opacity hover:opacity-100"
+                :disabled="props.disabled" @pointerdown.stop @click="clearValue">
                 <X class="size-4" />
             </button>
-
         </SelectTrigger>
 
-        <SelectContent>
-            <SelectItem
-                v-for="(option, index) in props.options"
-                :key="index"
-                :value="option.value"
-            >
+        <SelectContent class="max-h-60 overflow-y-auto">
+            <SelectItem v-for="option in props.options" :key="option.value" :value="option.value">
                 {{ option.label }}
             </SelectItem>
         </SelectContent>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { provide, ref } from 'vue'
-import CreateButton from '@/components/form/tour/button/CreateButton.vue'
+import { computed, provide, ref } from 'vue'
+import SaveButton from '@/components/form/tour/button/SaveButton.vue'
 import NavButton from '@/components/form/tour/button/NavButton.vue'
 import FormBody from '@/components/form/tour/FormBody.vue'
 import FormHeader from '@/components/form/tour/FormHeader.vue'
@@ -54,7 +54,6 @@ provide(TourSectionState, {
 
 const {
     form,
-    isSaving,
     saveTour,
     isPreview,
     openPreview,
@@ -64,6 +63,10 @@ const {
 provide(TourFormKey, {
     form
 })
+
+
+const isSaving = computed(() => form.processing);
+
 </script>
 
 <template>
@@ -73,8 +76,8 @@ provide(TourFormKey, {
     <AppLayout :breadcrumbs="breadcrumbs">
         <FormMain>
             <FormHeader>
-                <PreviewButton :disabled="isSaving" :loading="isSaving" @preview="openPreview" />
-                <CreateButton :disabled="!form.isDirty" :loading="isSaving" @create="saveTour" />
+                <PreviewButton :disabled="isSaving" @preview="openPreview" />
+                <SaveButton :disabled="!form.isDirty" :loading="isSaving" @create="saveTour" />
             </FormHeader>
 
             <FormBody>

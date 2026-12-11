@@ -46,8 +46,8 @@ const statisticsNavItems: NavItem[] = [
 const toursNavItems: NavItem[] = [
     {
         title: 'Tour Management',
-        href: route('admin.tours'),
-        url: route('admin.tours', undefined, false),
+        href: route('admin.tours.index'),
+        url: route('admin.tours.index', undefined, false),
         icon: 'lucide:plane',
     },
 

@@ -23,7 +23,7 @@ const buttonText = computed(() => {
 <template>
     <Button type="button" variant="default" :disabled="loading || disabled"
         class="flex items-center gap-2 bg-[rgb(var(--color-primary))] text-white hover:bg-[rgb(var(--color-primary)/0.8)]"
-        @click="emit('create')">
+        @click.prevent="emit('create')">
 
         <Loader2 v-if="loading" class="size-5 animate-spin" />
         <Save v-else />

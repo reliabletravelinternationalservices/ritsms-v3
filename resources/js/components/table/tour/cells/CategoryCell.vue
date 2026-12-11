@@ -1,26 +1,48 @@
 <script setup lang="ts">
-import Banner from '@/components/Banner.vue';
+import { computed } from 'vue'
+import {
+    Plane,
+    PlaneLanding,
+    MapPin,
+    Minus,
+} from '@lucide/vue'
 
-interface Props {
-    label: string
-    deleted_at?: string | null
-}
+const props = defineProps<{
+    category?: string | null
+}>()
 
-defineProps<Props>()
+const categoryConfig = computed(() => {
+    const configs = {
+        outbound: {
+            label: 'Outbound',
+            icon: Plane,
+            class: 'bg-blue-500/10 text-blue-600 ring-blue-500/20',
+        },
+        inbound: {
+            label: 'Inbound',
+            icon: PlaneLanding,
+            class: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20',
+        },
+        domestic: {
+            label: 'Domestic',
+            icon: MapPin,
+            class: 'bg-amber-500/10 text-amber-600 ring-amber-500/20',
+        },
+    }
+
+    return configs[props.category?.toLowerCase() as keyof typeof configs] ?? {
+        label: '',
+        icon: Minus,
+        class: 'bg-muted text-muted-foreground ring-border',
+    }
+})
 </script>
 
 <template>
-    <div class="w-fit">
-        <Banner
-            v-if="!deleted_at"
-            :title="label"
-            class="text-zinc-600 bg-zinc-100 border-2 border-zinc-600 rounded-sm"
-        />
+    <span class="inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset"
+        :class="categoryConfig.class">
+        <component :is="categoryConfig.icon" class="size-3.5 shrink-0" :stroke-width="2" />
 
-        <Banner
-            v-else
-            :title="label"
-            class="text-zinc-500 bg-zinc-100 border-2 border-zinc-400 rounded-sm opacity-60"
-        />
-    </div>
+        {{ categoryConfig.label }}
+    </span>
 </template>

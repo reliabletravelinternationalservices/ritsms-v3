@@ -141,3 +141,29 @@ export interface TourFormData {
     booking_deadline: string | null
     existing_thumbnail: string | null
 }
+
+
+
+
+// table
+
+export interface TourTableData {
+    id: number;
+    code: string;
+    name: string;
+    state: TourState;
+    visibility: TourVisibility;
+    description: string | null;
+    category: TourCategory| null;
+    itinerary_type: TourItineraryType| null;
+    tour_type: TourType | null;
+    duration: number | null;
+    booking_deadline: string | null;
+    thumbnail: TourTableThumbnail | null
+}
+
+export interface TourTableThumbnail {
+    file_name: string
+    url: string
+    alt_text: string | null
+}

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { provide, ref } from 'vue'
-import CreateButton from '@/components/form/tour/button/CreateButton.vue'
+import { computed, provide, ref } from 'vue'
 import NavButton from '@/components/form/tour/button/NavButton.vue'
 import FormBody from '@/components/form/tour/FormBody.vue'
 import FormHeader from '@/components/form/tour/FormHeader.vue'
@@ -21,6 +20,7 @@ import ThumbnailSection from '@/components/form/tour/overview/ThumbnailSection.v
 import PreviewButton from '@/components/form/tour/button/PreviewButton.vue'
 import TourPreviewModal from '@/components/form/tour/overview/TourPreviewModal.vue'
 import { TourFormData } from '@/types/tour'
+import SaveButton from '@/components/form/tour/button/SaveButton.vue'
 
 
 
@@ -63,7 +63,6 @@ provide(TourSectionState, {
 
 const {
     form,
-    isSaving,
     fill,
     editTour,
     isPreview,
@@ -77,6 +76,7 @@ provide(TourFormKey, {
     form
 })
 
+const isSaving = computed(() => form.processing)
 
 </script>
 
@@ -87,8 +87,8 @@ provide(TourFormKey, {
     <AppLayout :breadcrumbs="breadcrumbs">
         <FormMain>
             <FormHeader>
-                <PreviewButton :disabled="isSaving" :loading="isSaving" @preview="openPreview" />
-                <CreateButton :disabled="!form.isDirty" :loading="isSaving" @create="editTour(tour.id)" />
+                <PreviewButton :disabled="isSaving" @preview="openPreview" />
+                <SaveButton :disabled="!form.isDirty" :loading="isSaving" @create="editTour(tour.id)" />
             </FormHeader>
 
             <FormBody>

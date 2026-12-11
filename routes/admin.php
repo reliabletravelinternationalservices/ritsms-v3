@@ -142,22 +142,25 @@ Route::domain(config('domain.admin'))->group(function () {
 
             Route::prefix('tours')->group(function () {
 
-                Route::controller(TourManagementController::class)->group(function () {
-                    Route::get('/', 'index')->name('tours');
-                });
-
                 Route::controller(CreateTourController::class)->group(function () {
                     Route::get('/create', 'index')->name('tours.create.index');
+                    Route::post('/store', 'store')->name('tours.create.store');
                 });
 
                 Route::controller(EditTourController::class)->group(function () {
                     Route::get('{tour}/edit', 'index')->name('tours.edit.index');
+                    Route::get('{tour}/update', 'update')->name('tours.edit.update');
                 });
 
                 Route::controller(DeleteTourController::class)->group(function () {
                     Route::put('/restore/{tour}', 'restore')->name('tours.restore')->withTrashed();
                     Route::delete('/delete/{tour}', 'delete')->name('tours.delete');
                     Route::delete('/destroy/{tour}', 'destroy')->name('tours.destroy')->withTrashed();
+                });
+
+
+                Route::controller(TourManagementController::class)->group(function () {
+                    Route::get('/', 'index')->name('tours.index');
                 });
             });
 

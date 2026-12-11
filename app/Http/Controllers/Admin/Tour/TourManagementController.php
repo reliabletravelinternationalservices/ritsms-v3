@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Tour;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tour\TourFilterRequest;
 use App\Models\Country;
 use App\Services\Tour\TourService;
 use Illuminate\Http\Request;
@@ -11,62 +12,62 @@ use Inertia\Response;
 
 class TourManagementController extends Controller
 {
-    public function __construct(
-        protected TourService $tourService
-    ) {}
+    public function index(
+        TourFilterRequest $request,
+        TourService $tourService
+    ): Response {
+        $filters = $request->validated();
 
-    public function index(Request $request): Response
-    {   
-        $filters = $request->only([
-                'page',
-                'per_page',
-                'state',
-                'category',
-                'visibility',
-                'destination',
-                'search',
-            ]);
+        $tours = $tourService->getTours($filters);
 
+        $tours->getCollection()->load('thumbnail');
 
-        $tours = $this->tourService->getTours(
-            [
-                'itineraries',
-                'routes',
-                'routes.departureCountry',
-                'routes.destinationCountry',
-                'hotels',
-                'departures',
-                'media',
-            ],
-            $filters
-        );
-
-        $stats = $this->stats();
-
-        $countries = Country::query()
-            ->select([
+        $tours->through(fn($tour) => [
+            ...$tour->only([
                 'id',
+                'code',
                 'name',
-            ])
-            ->orderBy('name')
-            ->get();
-    
-        return Inertia::render(
-            'admin/tour/TourManagement',
-            compact(
-                'stats',
-                'tours',
-                'countries',
-                'filters'
-            )
-        );
+                'state',
+                'visibility',
+                'category',
+                'duration',
+            ]),
+
+            'thumbnail' => $tour->thumbnail?->only([
+                'file_name',
+                'url',
+                'alt_text',
+            ]),
+        ]);
+
+        return Inertia::render('admin/tour/TourManagement', [
+            'filters' => [
+                'search' => $filters['search'] ?? '',
+                'destination' => $filters['destination'] ?? '',
+                'category' => $filters['category'] ?? '',
+                'state' => $filters['state'] ?? '',
+                'visibility' => $filters['visibility'] ?? '',
+                'page' => $tours->currentPage(),
+                'perPage' => $tours->perPage(),
+            ],
+            'stats' => $this->stats($tourService),
+            'tours' => $tours,
+        ]);
     }
 
-    private function stats(): array
+    private function stats(TourService $tourService, bool $onlyArchive = false): array
     {
+        if ($onlyArchive) {
+            return [
+                'archiveTotal' => $tourService->getTotalTourArchived()
+            ];
+        }
+
         return [
-            'totalTour' => $this->tourService->getTourTotalCount(),
-            'totalPublishedTour' => $this->tourService->getTourTotalCount(true),
+            'overallTotal' => $tourService->getTotalTourCount(),
+            'publishedTotal' => $tourService->getTotalTourPublished(),
+            'privateTotal' => $tourService->getTotalTourPrivate(),
+            'draftTotal' => $tourService->getTotalTourDraft(),
         ];
     }
 }

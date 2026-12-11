@@ -2,7 +2,6 @@
 import {
     FlexRender,
     getCoreRowModel,
-    getPaginationRowModel,
     useVueTable,
     type ColumnDef,
 } from '@tanstack/vue-table'
@@ -24,16 +23,6 @@ const table = useVueTable({
     },
 
     getCoreRowModel: getCoreRowModel(),
-
-    getPaginationRowModel: getPaginationRowModel(),
-
-    // Change this if you want a different default page size
-    initialState: {
-        pagination: {
-            pageIndex: 0,
-            pageSize: 10,
-        },
-    },
 })
 </script>
 
@@ -73,29 +62,5 @@ const table = useVueTable({
             </table>
         </div>
 
-        <!-- Pagination -->
-        <!-- <div v-if="table.getPageCount() > 1" class="flex items-center justify-between mt-4">
-
-            <span class="text-sm text-muted-foreground">
-                Page
-                {{ table.getState().pagination.pageIndex + 1 }}
-                of
-                {{ table.getPageCount() }}
-            </span>
-
-            <div class="flex items-center gap-2">
-                <button type="button"
-                    class="border px-3 py-1.5 rounded-sm text-sm transition hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
-                    :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">
-                    Previous
-                </button>
-
-                <button type="button"
-                    class="border px-3 py-1.5 rounded-sm text-sm transition hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
-                    :disabled="!table.getCanNextPage()" @click="table.nextPage()">
-                    Next
-                </button>
-            </div>
-        </div> -->
     </div>
 </template>
