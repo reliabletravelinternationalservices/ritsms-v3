@@ -17,6 +17,10 @@ export interface TourFilters {
 interface Props {
     search?: string
     filters: TourFilters
+    destinationOptions: Array<{
+        label: string
+        value: string
+    }>
 }
 
 const props = defineProps<Props>()
@@ -38,11 +42,6 @@ const filterData = reactive<TourFilters>({
 const showFilters = ref(false)
 
 // Options
-const destinationOptions = [
-    { label: 'Japan', value: 'japan' },
-    { label: 'Hong Kong', value: 'hong-kong' },
-]
-
 const categoryOptions = [
     { label: 'Outbound', value: 'outbound' },
     { label: 'Inbound', value: 'inbound' },
@@ -102,11 +101,30 @@ function clearAll() {
 }
 
 function toggleFilter() {
-    clearFilters()
     showFilters.value = !showFilters.value
 }
 
 // Watch
+watch(
+    () => props.search,
+    (search) => {
+        searchQuery.value = search ?? ''
+    },
+)
+
+watch(
+    () => props.filters,
+    (filters) => {
+        Object.assign(filterData, {
+            destination: filters.destination,
+            category: filters.category,
+            state: filters.state,
+            visibility: filters.visibility,
+        })
+    },
+    { deep: true },
+)
+
 watch(
     () => [
         { ...filterData }
@@ -155,7 +173,7 @@ watch(
 
         <!-- Filters -->
         <div v-if="showFilters" class="flex gap-2">
-            <SelectMenu v-model="filterData.destination" placeholder="Destination" :options="destinationOptions"
+            <SelectMenu v-model="filterData.destination" placeholder="Destination" :options="props.destinationOptions"
                 class="text-muted-foreground" />
 
             <SelectMenu v-model="filterData.category" placeholder="Category" :options="categoryOptions"

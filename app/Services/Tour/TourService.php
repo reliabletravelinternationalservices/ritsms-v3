@@ -11,7 +11,6 @@ use App\Enums\Storage\Collection;
 use App\Enums\Storage\Disk;
 use App\Enums\Tour\State;
 use App\Enums\Tour\Visibility;
-use App\Http\Resources\V1\Tour\TourResource;
 use App\Models\Tour;
 use App\Services\Storage\MediaService;
 use Illuminate\Http\UploadedFile;
@@ -47,7 +46,6 @@ class TourService
         });
     }
 
-
     public function updateTour(Tour $tour, array $data): Tour
     {
         $data = OverviewData::from($data);
@@ -62,25 +60,35 @@ class TourService
                 removeExisting: $data->remove_thumbnail,
             );
             $tour->refresh();
+
             return $tour->load(['thumbnail']);
         });
     }
 
-
     public function getTours(array $filters = [])
     {
         $filters = FilterData::from($filters);
+        $search = trim($filters->search ?? '');
+        $destination = trim($filters->destination ?? '');
 
         return Tour::query()
-            ->when($filters->search, function ($query, $search) {
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query
                         ->where('name', 'like', "%{$search}%")
                         ->orWhere('code', 'like', "%{$search}%");
                 });
             })
-            ->when($filters->destination, function ($query, $destination) {
-                $query->where('destination_id', $destination);
+            ->when($destination !== '', function ($query) use ($destination) {
+                $query->whereHas('destinations', function ($query) use ($destination) {
+                    $query->where(function ($query) use ($destination) {
+                        $query->where('destinations.slug', $destination);
+
+                        if (ctype_digit($destination)) {
+                            $query->orWhere('destinations.id', (int) $destination);
+                        }
+                    });
+                });
             })
             ->when($filters->category, function ($query, $category) {
                 $query->where('category', $category);
@@ -98,6 +106,7 @@ class TourService
             )
             ->withQueryString();
     }
+
     /*
     |--------------------------------------------------------------------------------------
     | CREATE TOUR OVERVIEW
@@ -308,7 +317,7 @@ class TourService
     public function updateMediaOrder(Tour $tour, array $data)
     {
         $orderedMedia = collect($data)
-            ->filter(fn($item) => isset($item['id']))
+            ->filter(fn ($item) => isset($item['id']))
             ->keyBy('id');
 
         if ($orderedMedia->isNotEmpty()) {
@@ -359,8 +368,6 @@ class TourService
     |------------------------------------------------------------------------------------------
     */
 
-
-
     public function getTourBySlug(string $slug, array $relationships)
     {
         return Tour::with($relationships)
@@ -402,7 +409,8 @@ class TourService
 
     public function getTotalTourArchived(): int
     {
-        return Tour::where('state', State::ARCHIVED)
+        return Tour::withTrashed()
+            ->where('state', State::ARCHIVED)
             ->count();
     }
 }

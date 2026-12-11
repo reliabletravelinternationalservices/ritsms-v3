@@ -36,6 +36,10 @@ interface Props {
         state?: string
         visibility?: string
     }
+    destinationOptions: Array<{
+        label: string
+        value: string
+    }>
 }
 
 const props = defineProps<Props>()
@@ -86,7 +90,8 @@ const {
                 <TourTable :tours="tours.data">
                     <template #filters>
                         <TourFilter :search="state.search" :filters="state.filters" @filter="handleFilter"
-                            @create="router.visit(route('admin.tours.create.index'))" />
+                            @create="router.visit(route('admin.tours.create.index'))"
+                            :destination-options="destinationOptions" />
                     </template>
 
                     <template #pagination>

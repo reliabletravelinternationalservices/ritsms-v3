@@ -24,7 +24,6 @@ class TourFilterRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-
     public function rules(): array
     {
         return [
@@ -36,17 +35,17 @@ class TourFilterRequest extends FormRequest
             'category' => [
                 'nullable',
                 'string',
-                Rule::in(Category::class),
+                Rule::enum(Category::class),
             ],
             'state' => [
                 'nullable',
                 'string',
-                Rule::in(State::class),
+                Rule::enum(State::class),
             ],
             'visibility' => [
                 'nullable',
                 'string',
-                Rule::in(Visibility::class),
+                Rule::enum(Visibility::class),
             ],
 
             // Pagination

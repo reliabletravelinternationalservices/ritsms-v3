@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Admin\Tour;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tour\TourFilterRequest;
-use App\Models\Country;
+use App\Models\Destination;
 use App\Services\Tour\TourService;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,7 +21,7 @@ class TourManagementController extends Controller
 
         $tours->getCollection()->load('thumbnail');
 
-        $tours->through(fn($tour) => [
+        $tours = $tours->through(fn ($tour) => [
             ...$tour->only([
                 'id',
                 'code',
@@ -52,6 +51,14 @@ class TourManagementController extends Controller
             ],
             'stats' => $this->stats($tourService),
             'tours' => $tours,
+            'destinationOptions' => Destination::query()
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug'])
+                ->map(fn (Destination $destination) => [
+                    'label' => $destination->name,
+                    'value' => $destination->slug,
+                ])
+                ->values(),
         ]);
     }
 
@@ -59,7 +66,7 @@ class TourManagementController extends Controller
     {
         if ($onlyArchive) {
             return [
-                'archiveTotal' => $tourService->getTotalTourArchived()
+                'archiveTotal' => $tourService->getTotalTourArchived(),
             ];
         }
 
