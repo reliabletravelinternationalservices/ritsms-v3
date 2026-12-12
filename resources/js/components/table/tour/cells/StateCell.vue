@@ -16,8 +16,8 @@ const stateConfig = computed(() => {
         draft: {
             label: 'Draft',
             icon: CircleDot,
-            class: 'text-orange-600',
-            dot: 'bg-orange-500',
+            class: 'text-zinc-500',
+            dot: 'bg-zinc-500',
         },
         published: {
             label: 'Published',
@@ -28,8 +28,8 @@ const stateConfig = computed(() => {
         archived: {
             label: 'Archived',
             icon: CirclePause,
-            class: 'text-zinc-500',
-            dot: 'bg-zinc-400',
+            class: 'text-blue-600',
+            dot: 'bg-blue-400',
         },
     }
 

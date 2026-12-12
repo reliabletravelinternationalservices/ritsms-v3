@@ -1,5 +1,5 @@
 
-import { reactive, watch, nextTick } from 'vue'
+import { reactive, watch, nextTick, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 
 import type { TourFilters } from '@/components/table/tour/TourFilter.vue'
@@ -34,6 +34,8 @@ export const useTourManagement = (props: TourManagementProps) => {
         perPage: Number(props.filters.perPage ?? props.tours.per_page ?? 10),
     })
 
+    const loading = ref(false);
+
     let syncing = false
 
     /**
@@ -59,6 +61,14 @@ export const useTourManagement = (props: TourManagementProps) => {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
+
+                onStart: () => {
+                    loading.value = true
+                },
+
+                onFinish: () => {
+                    loading.value = false
+                },
             },
         )
     }
@@ -125,6 +135,7 @@ export const useTourManagement = (props: TourManagementProps) => {
 
     return {
         state,
+        loading,
         handleFilter,
         applyFilters,
     }

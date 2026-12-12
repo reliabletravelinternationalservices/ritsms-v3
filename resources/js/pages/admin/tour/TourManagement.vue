@@ -53,6 +53,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const {
     state,
+    loading,
     handleFilter,
 } = useTourManagement(props)
 </script>
@@ -87,7 +88,7 @@ const {
             </StatisticSection>
 
             <TableSection>
-                <TourTable :tours="tours.data">
+                <TourTable :tours="tours.data" :loading="loading">
                     <template #filters>
                         <TourFilter :search="state.search" :filters="state.filters" @filter="handleFilter"
                             @create="router.visit(route('admin.tours.create.index'))"

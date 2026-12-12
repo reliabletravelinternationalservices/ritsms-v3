@@ -34,7 +34,7 @@ const props = defineProps<Props>();
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Tour Management',
-        href: route('admin.tours'),
+        href: route('admin.tours.index'),
     },
     {
         title: 'Edit',

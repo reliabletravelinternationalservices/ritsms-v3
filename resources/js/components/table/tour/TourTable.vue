@@ -2,7 +2,7 @@
 import Table from '@/components/Table.vue'
 import { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
-
+import { router } from '@inertiajs/vue3';
 import { TourTableData } from '@/types/tour';
 import TourCell from './cells/TourCell.vue';
 import DestinationCell from './cells/DestinationCell.vue';
@@ -11,9 +11,12 @@ import StateCell from './cells/StateCell.vue';
 import VisibilityCell from './cells/VisibilityCell.vue';
 import MenuCell from './cells/MenuCell.vue';
 
-defineProps<{
+withDefaults(defineProps<{
+    loading?: boolean,
     tours: TourTableData[]
-}>()
+}>(), {
+    loading: false
+})
 
 
 const columns: ColumnDef<TourTableData, unknown>[] = [
@@ -82,15 +85,18 @@ const columns: ColumnDef<TourTableData, unknown>[] = [
         header: () => null,
         enableSorting: false,
         enableHiding: false,
-        cell: () => {
+        cell: ({ row }) => {
+            const id = row.original.id;
             return h(MenuCell, {
-                onEdit: () => { },
+                onEdit: () => router.get(route('admin.tours.edit.index', { tour: id })),
                 onArchive: () => { },
             })
         },
     },
 
 ]
+
+
 
 </script>
 
@@ -100,7 +106,7 @@ const columns: ColumnDef<TourTableData, unknown>[] = [
         <slot name="filters" />
 
         <div class="p-2">
-            <Table :columns="columns" :data="tours" class="w-full text-foreground" />
+            <Table :columns="columns" :data="tours" :loading="loading" class="w-full text-foreground" />
         </div>
 
         <slot name="pagination" />

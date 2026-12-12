@@ -50,26 +50,8 @@ class EditTourController extends Controller
     public function update(TourRequest $request, Tour $tour, TourService $tourService): RedirectResponse
     {
         $tour = $tourService->updateTour($tour, $request->validated());
-        $tour->load('thumbnail');
-
         return to_route('admin.tours.edit.index', [
-            'tour' => [
-                ...$tour->only([
-                    'id',
-                    'name',
-                    'duration',
-                    'description',
-                    'category',
-                    'itinerary_type',
-                    'highlights',
-                    'inclusions',
-                    'exclusions',
-                    'terms_and_conditions',
-                    'booking_deadline',
-                ]),
-
-                'existing_thumbnail' => $tour->thumbnail?->url,
-            ],
+            'tour' => $tour->id,
         ]);
     }
 }

@@ -149,7 +149,7 @@ Route::domain(config('domain.admin'))->group(function () {
 
                 Route::controller(EditTourController::class)->group(function () {
                     Route::get('{tour}/edit', 'index')->name('tours.edit.index');
-                    Route::get('{tour}/update', 'update')->name('tours.edit.update');
+                    Route::post('{tour}/update', 'update')->name('tours.edit.update');
                 });
 
                 Route::controller(DeleteTourController::class)->group(function () {

@@ -25,7 +25,7 @@ import TourPreviewModal from '@/components/form/tour/overview/TourPreviewModal.v
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Tour Management',
-        href: route('admin.tours'),
+        href: route('admin.tours.index'),
     },
     {
         title: 'Create',
