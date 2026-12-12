@@ -32,7 +32,7 @@ const columns: ColumnDef<TourTableData, unknown>[] = [
                     code: tour.code,
                     name: tour.name,
                     thumbnail: tour.thumbnail,
-                    onClick: () => { }
+                    onClick: () => router.visit(route('admin.tours.view.index', { tour: tour.id }))
                 }
             )
         },

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Tour;
 use App\Enums\Tour\Category;
 use App\Enums\Tour\State;
 use App\Enums\Tour\Visibility;
+use App\Enums\User\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,7 @@ class TourFilterRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth('web')->check() && in_array(auth('web')->user()->role, [Role::ADMIN, Role::AGENT]);
     }
 
     /**

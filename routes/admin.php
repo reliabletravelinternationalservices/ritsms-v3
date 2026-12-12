@@ -41,6 +41,7 @@ use App\Http\Controllers\Admin\Tour\CreateTourController;
 use App\Http\Controllers\Admin\Tour\DeleteTourController;
 use App\Http\Controllers\Admin\Tour\EditTourController;
 use App\Http\Controllers\Admin\Tour\TourManagementController;
+use App\Http\Controllers\Admin\Tour\ViewTourController;
 use App\Http\Controllers\Admin\User\AdminAccountDetailController;
 use App\Http\Controllers\Admin\User\AdminManagementController;
 use App\Http\Controllers\Admin\User\CreateAdminAccountController;
@@ -156,6 +157,11 @@ Route::domain(config('domain.admin'))->group(function () {
                     Route::put('/restore/{tour}', 'restore')->name('tours.restore')->withTrashed();
                     Route::delete('/delete/{tour}', 'delete')->name('tours.delete');
                     Route::delete('/destroy/{tour}', 'destroy')->name('tours.destroy')->withTrashed();
+                });
+
+                Route::controller(ViewTourController::class)->group(function () {
+                    Route::get('{tour}/view', 'index')->name('tours.view.index');
+                    Route::patch('{tour}/status', 'statusUpdate')->name('tours.status.update');
                 });
 
 

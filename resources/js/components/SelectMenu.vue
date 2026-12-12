@@ -16,6 +16,7 @@ export interface SelectOption {
 }
 
 interface Props {
+    title?: string
     options: SelectOption[]
     placeholder?: string
     modelValue?: string
@@ -53,7 +54,8 @@ function clearValue(event: MouseEvent) {
 </script>
 
 <template>
-    <Select :model-value="props.modelValue" :disabled="props.disabled" @update:model-value="handleChange">
+    <Select :title="title" :model-value="props.modelValue" :disabled="props.disabled"
+        @update:model-value="handleChange">
         <SelectTrigger class="w-full" :class="props.class">
             <SelectValue :placeholder="props.placeholder" />
 

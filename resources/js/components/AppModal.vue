@@ -4,8 +4,8 @@ import { X } from '@lucide/vue'
 
 interface Props {
     open?: boolean
+    hideHeader?: boolean
     dismissible?: boolean
-    showDismiss?: boolean
     title?: string
     description?: string
     width?: 'small' | 'medium' | 'large' | 'extra-large'
@@ -13,8 +13,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     open: false,
-    dismissible: true,
-    showDismiss: true,
+    dismissible: false,
+    hideHeader: false,
     width: 'medium',
 })
 
@@ -37,13 +37,11 @@ const widthClasses: Record<NonNullable<Props['width']>, string> = {
 const modalWidth = computed(() => widthClasses[props.width])
 
 function close() {
-    if (!props.dismissible) return
-
     isOpen.value = false
 }
 
 function handleBackdropClick(event: MouseEvent) {
-    if (event.target === event.currentTarget) {
+    if (event.target === event.currentTarget && props.dismissible) {
         close()
     }
 }
@@ -52,16 +50,16 @@ function handleBackdropClick(event: MouseEvent) {
 <template>
     <Transition name="modal">
         <div v-if="open"
-            class="absolute inset-0 z-50 flex h-full w-full items-center justify-center overflow-y-auto p-3 sm:p-6"
-            @click="handleBackdropClick">
+            class="absolute inset-0 z-50 flex h-full w-full items-center justify-center overflow-y-auto p-3 sm:p-6">
             <!-- Backdrop -->
-            <div class="absolute inset-0 bg-background/80 backdrop-blur-sm" aria-hidden="true" />
+            <div class="absolute inset-0 bg-background/80 backdrop-blur-sm" aria-hidden="true"
+                @click="handleBackdropClick" />
 
             <!-- Modal -->
             <div class="relative z-10 flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl"
                 :class="modalWidth" role="dialog" aria-modal="true" @click.stop>
                 <!-- Header -->
-                <div
+                <div v-if="!hideHeader"
                     class="relative flex w-full  min-h-16 shrink-0 flex-col border-b border-border px-4 py-4 pr-14 sm:px-6 sm:py-5 sm:pr-16">
                     <h2 v-if="title" class="text-base font-semibold leading-6 tracking-tight sm:text-lg">
                         {{ title }}
@@ -72,7 +70,7 @@ function handleBackdropClick(event: MouseEvent) {
                     </p>
 
                     <!-- Always positioned on the right -->
-                    <button v-if="showDismiss" type="button"
+                    <button type="button"
                         class="absolute right-4 top-4 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none sm:right-6 sm:top-5"
                         aria-label="Close modal" :disabled="!dismissible" @click="close">
                         <X class="size-4" />

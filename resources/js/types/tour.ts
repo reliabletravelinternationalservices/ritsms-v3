@@ -13,6 +13,8 @@ export type TourItineraryType =
 
 export type TourType = 'regular' | 'private' | 'custom' | 'group';
 export type TourVisibility = 'public' | 'private';
+export type TourViewStatus = 'draft' | 'public' | 'private'
+
 
 export interface Tour {
     id: number;
@@ -166,4 +168,21 @@ export interface TourTableThumbnail {
     file_name: string
     url: string
     alt_text: string | null
+}
+
+export interface TourThumbnail {
+    file_name: string
+    url: string
+    alt_text: string | null
+}
+
+
+
+
+export interface TourViewData {
+    id: number,
+    name: string
+    status: TourViewStatus
+    description: string | null
+    thumbnail?: TourThumbnail
 }

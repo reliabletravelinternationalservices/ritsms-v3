@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin\Tour;
+
+use App\Enums\Tour\Status;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tour\TourStatusUpdateRequest;
+use App\Models\Tour;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class ViewTourController extends Controller
+{
+    //
+
+    public function index(Tour $tour)
+    {
+        $tour->load(['thumbnail']);
+        return Inertia::render('admin/tour/ViewTour', [
+            'tour' => [
+                ...$tour->only([
+                    'id',
+                    'name',
+                    'description',
+                ]),
+                'thumbnail' => $tour->thumbnail?->only([
+                    'file_name',
+                    'url',
+                    'alt_text',
+                ]),
+                'status' => Status::fromTour(
+                    $tour->state,
+                    $tour->visibility
+                )->value,
+            ],
+        ]);
+    }
+
+    public function statusUpdate(TourStatusUpdateRequest $request, Tour $tour)
+    {
+        $status = Status::from($request->validated('status'));
+
+        $tour->update([
+            'state' => $status->state(),
+            'visibility' => $status->visibility(),
+        ]);
+
+        return back();
+    }
+}
