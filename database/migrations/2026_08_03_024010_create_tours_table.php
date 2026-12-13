@@ -25,15 +25,21 @@ return new class extends Migration
             $table->enum('itinerary_type', ['round_trip', 'tri_city', 'multi_city', 'one_way'])->nullable();
             $table->enum('tour_type', ['regular', 'private', 'custom', 'group'])->nullable();
             $table->unsignedInteger('duration')->default(1)->nullable();
+
             $table->json('highlights')->nullable();
             $table->json('inclusions')->nullable();
             $table->json('exclusions')->nullable();
             $table->json('terms_and_conditions')->nullable();
+
             $table->date('booking_deadline')->nullable();
             $table->text('notes')->nullable()
                 ->comment('For Internal Use Only - Not visible to customers');
+
             $table->softDeletes();
             $table->timestamps();
+
+            $table->index(['state', 'visibility']);
+            $table->index(['category', 'state']);
         });
     }
 

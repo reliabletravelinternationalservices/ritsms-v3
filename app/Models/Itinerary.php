@@ -7,11 +7,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Table('itineraries')]
 #[Fillable([
+    'tour_id',
     'day_no',
     'title',
     'activities',
@@ -30,10 +31,8 @@ class Itinerary extends Model
     }
 
 
-    public function tours(): BelongsToMany
+    public function tours(): BelongsTo
     {
-        return $this->belongsToMany(Tour::class, 'tour_itineraries')
-            ->using(TourItinerary::class)
-            ->withPivot(['title']);
+        return $this->belongsTo(Tour::class);
     }
 }

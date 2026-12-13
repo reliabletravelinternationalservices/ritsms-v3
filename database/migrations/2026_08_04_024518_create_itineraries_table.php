@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('itineraries', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('tour_id')->constrained('tours')->cascadeOnDelete();
             $table->unsignedSmallInteger('day_no');
             $table->string('title');
             $table->json('activities')->nullable();

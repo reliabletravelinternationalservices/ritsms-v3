@@ -37,6 +37,7 @@ use App\Http\Controllers\Admin\Quotation\DeleteQuotationController;
 use App\Http\Controllers\Admin\Quotation\EditQuotationController;
 use App\Http\Controllers\Admin\Quotation\QuotationManagementController;
 use App\Http\Controllers\Admin\Quotation\ViewQuotationController;
+use App\Http\Controllers\Admin\Tour\CreateItineraryController;
 use App\Http\Controllers\Admin\Tour\CreateTourController;
 use App\Http\Controllers\Admin\Tour\DeleteTourController;
 use App\Http\Controllers\Admin\Tour\EditTourController;
@@ -143,30 +144,43 @@ Route::domain(config('domain.admin'))->group(function () {
 
             Route::prefix('tours')->group(function () {
 
-                Route::controller(CreateTourController::class)->group(function () {
-                    Route::get('/create', 'index')->name('tours.create.index');
-                    Route::post('/store', 'store')->name('tours.create.store');
+                Route::name('tours.')->group(function () {
+
+                    Route::controller(CreateTourController::class)->group(function () {
+                        Route::get('/create', 'index')->name('create.index');
+                        Route::post('/store', 'store')->name('create.store');
+                    });
+
+                    Route::controller(EditTourController::class)->group(function () {
+                        Route::get('{tour}/edit', 'index')->name('edit.index');
+                        Route::post('{tour}/update', 'update')->name('edit.update');
+                    });
+
+                    Route::controller(DeleteTourController::class)->group(function () {
+                        Route::put('/restore/{tour}', 'restore')->name('restore')->withTrashed();
+                        Route::delete('/delete/{tour}', 'delete')->name('delete');
+                        Route::delete('/destroy/{tour}', 'destroy')->name('destroy')->withTrashed();
+                    });
+
+                    Route::controller(ViewTourController::class)->group(function () {
+                        Route::get('{tour}/view', 'index')->name('view.index');
+                        Route::patch('{tour}/status', 'statusUpdate')->name('status.update');
+                    });
+
+
+                    Route::controller(TourManagementController::class)->group(function () {
+                        Route::get('/', 'index')->name('index');
+                    });
                 });
 
-                Route::controller(EditTourController::class)->group(function () {
-                    Route::get('{tour}/edit', 'index')->name('tours.edit.index');
-                    Route::post('{tour}/update', 'update')->name('tours.edit.update');
-                });
+                Route::prefix('itinerary')->group(function () {
+                    Route::name('itinerary.')->group(function () {
 
-                Route::controller(DeleteTourController::class)->group(function () {
-                    Route::put('/restore/{tour}', 'restore')->name('tours.restore')->withTrashed();
-                    Route::delete('/delete/{tour}', 'delete')->name('tours.delete');
-                    Route::delete('/destroy/{tour}', 'destroy')->name('tours.destroy')->withTrashed();
-                });
-
-                Route::controller(ViewTourController::class)->group(function () {
-                    Route::get('{tour}/view', 'index')->name('tours.view.index');
-                    Route::patch('{tour}/status', 'statusUpdate')->name('tours.status.update');
-                });
-
-
-                Route::controller(TourManagementController::class)->group(function () {
-                    Route::get('/', 'index')->name('tours.index');
+                        Route::controller(CreateItineraryController::class)->group(function () {
+                            Route::get('/create', 'index')->name('index');
+                            Route::post('/create', 'store')->name('index');
+                        });
+                    });
                 });
             });
 

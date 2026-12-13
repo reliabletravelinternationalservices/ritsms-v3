@@ -112,13 +112,6 @@ class Tour extends Model
         return $this->hasMany(TourDeparture::class);
     }
 
-    public function itineraries(): BelongsToMany
-    {
-        return $this->belongsToMany(Itinerary::class, 'tour_itineraries')
-            ->using(TourItinerary::class)
-            ->withPivot(['title'])
-            ->orderBy('itineraries.day_no', 'asc');
-    }
 
     public function hotels(): HasMany
     {
@@ -144,6 +137,12 @@ class Tour extends Model
 
     // REFERENCE
 
+
+    public function itineraries(): HasMany
+    {
+        return $this->hasMany(Itinerary::class);
+    }
+
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class);
@@ -161,14 +160,16 @@ class Tour extends Model
             ->orderByPivot('sort_order');
     }
 
+
+
+
+    // MORPHS
+
     public function thumbnail(): MorphOne
     {
         return $this->morphOne(Media::class, 'mediable')
             ->where('collection', Collection::THUMBNAIL->value);
     }
-
-
-    // MORPHS
 
     public function badges(): MorphToMany
     {

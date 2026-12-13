@@ -24,6 +24,8 @@ return new class extends Migration
             $table->unsignedSmallInteger('max_pax')->nullable();
             $table->softDeletes();
             $table->timestamps();
+
+            $table->index(['tour_id', 'departure_date']);
         });
     }
 
