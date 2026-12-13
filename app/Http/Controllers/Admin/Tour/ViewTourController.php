@@ -22,8 +22,21 @@ class ViewTourController extends Controller
             'tour' => [
                 ...$tour->only([
                     'id',
+                    'code',
                     'name',
                     'description',
+                    'category',
+                    'tour_type',
+                    'duration',
+                    'itinerary_type',
+                    'highlights',
+                    'inclusions',
+                    'exclusions',
+                    'terms_and_conditions',
+                    'booking_deadline',
+                    'notes',
+                    'created_at',
+                    'updated_at',
                 ]),
                 'thumbnail' => $tour->thumbnail?->only([
                     'file_name',

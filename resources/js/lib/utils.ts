@@ -9,6 +9,8 @@ import { formatDistanceToNowStrict } from 'date-fns';
 import { usePage } from "@inertiajs/vue3"
 import { SharedData } from "@/types"
 import { CursorPaginated } from "@/types/cursor/cursor-paginated"
+import { MapPin, Minus, Plane, PlaneLanding } from "@lucide/vue"
+import { TourCategory } from "@/types/tour"
 
 const page = usePage<SharedData>();
 const appUrl = import.meta.env.VITE_APP_URL
@@ -510,4 +512,31 @@ export const processAsFormData = (data: Record<string, unknown>): FormData => {
     })
 
     return formData
+}
+
+
+export const getCategoryConfig = (category?: string | null) => {
+    const configs = {
+        outbound: {
+            label: 'Outbound',
+            icon: Plane,
+            class: 'bg-blue-500/10 text-blue-600 ring-blue-500/20',
+        },
+        inbound: {
+            label: 'Inbound',
+            icon: PlaneLanding,
+            class: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20',
+        },
+        domestic: {
+            label: 'Domestic',
+            icon: MapPin,
+            class: 'bg-amber-500/10 text-amber-600 ring-amber-500/20',
+        },
+    }
+
+    return configs[category?.toLowerCase() as TourCategory] ?? {
+        label: '',
+        icon: Minus,
+        class: 'bg-muted text-muted-foreground ring-border',
+    }
 }

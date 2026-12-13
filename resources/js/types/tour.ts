@@ -181,8 +181,21 @@ export interface TourThumbnail {
 
 export interface TourViewData {
     id: number,
+    code: string
     name: string
     status: TourViewStatus
     description: string | null
-    thumbnail?: TourThumbnail
+    thumbnail: TourThumbnail | null
+    category: string | null
+    tour_type: TourType | null
+    duration: number | null
+    itinerary_type: string | null
+    highlights: string | null
+    inclusions: string | null
+    exclusions: string | null
+    terms_and_conditions: string | null
+    booking_deadline: string | null
+    notes: string | null
+    created_at?: string | null;
+    updated_at?: string | null;
 }
