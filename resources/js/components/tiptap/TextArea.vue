@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import UniqueID from '@tiptap/extension-unique-id'
-
+import type { JSONContent } from '@tiptap/core'
 
 const props = withDefaults(
     defineProps<{
         id?: string
-        modelValue?: string | object
+        modelValue?: string | JSONContent | null
         placeholder?: string
         disabled?: boolean
     }>(),
@@ -25,40 +25,72 @@ const emit = defineEmits<{
     (e: 'update:modelValue', value: string): void
 }>()
 
+/**
+ * Remove trailing empty paragraphs from the HTML output.
+ * Preserve intentional line breaks and paragraphs in the middle.
+ */
+const normalizeHtml = (html: string): string => {
+    return html
+        .replace(/(?:<p>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>)+$/gi, '')
+        .trim()
+}
+
 const editor = useEditor({
-    content: props.modelValue,
-
+    content: props.modelValue ?? '',
     editable: !props.disabled,
-
     extensions: [
         StarterKit.configure({
             heading: {
                 levels: [1, 2, 3],
             },
         }),
-
         UniqueID.configure({
             types: ['all'],
         }),
-
-
         Placeholder.configure({
             placeholder: props.placeholder,
         }),
     ],
-
     editorProps: {
         attributes: {
             id: props.id || '',
-            class:
-                'min-h-[100px] w-full outline-none prose prose-sm max-w-none focus:outline-none',
+            class: 'min-h-[100px] w-full outline-none prose prose-sm max-w-none focus:outline-none',
         },
     },
-
     onUpdate: ({ editor }) => {
-        emit('update:modelValue', editor.getHTML())
+        const html = normalizeHtml(editor.getHTML())
+        emit('update:modelValue', html)
     },
 })
+
+watch(
+    () => props.modelValue,
+    (value) => {
+        const instance = editor.value
+
+        if (!instance) return
+
+        const content = value ?? ''
+
+        if (
+            typeof content === 'string' &&
+            instance.getHTML() === content
+        ) {
+            return
+        }
+
+        instance.commands.setContent(content, {
+            emitUpdate: false,
+        })
+    }
+)
+
+watch(
+    () => props.disabled,
+    (disabled) => {
+        editor.value?.setEditable(!disabled)
+    }
+)
 
 onBeforeUnmount(() => {
     editor.value?.destroy()
@@ -66,15 +98,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="
-            w-full rounded-md border bg-background
-            transition-colors
-            focus-within:ring-2
-            focus-within:ring-ring
-            focus-within:ring-offset-2
-        " :class="{
-            'cursor-not-allowed opacity-50': disabled,
-        }">
+    <div class="w-full rounded-md border bg-background transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+        :class="{ 'cursor-not-allowed opacity-50': disabled }">
         <EditorContent :editor="editor" class="tiptap-textarea p-3" />
     </div>
 </template>
@@ -87,54 +112,11 @@ onBeforeUnmount(() => {
     outline: none;
 }
 
-.tiptap-textarea .ProseMirror p {
-    margin: 0;
-}
-
-.tiptap-textarea .ProseMirror p+p {
-    margin-top: 0.5rem;
-}
-
-.tiptap-textarea .ProseMirror ul {
-    list-style-type: disc;
-    padding-left: 1.5rem;
-}
-
-.tiptap-textarea .ProseMirror ol {
-    list-style-type: decimal;
-    padding-left: 1.5rem;
-}
-
-.tiptap-textarea .ProseMirror h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
-}
-
-.tiptap-textarea .ProseMirror h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-}
-
-.tiptap-textarea .ProseMirror h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-}
-
-.tiptap-textarea .ProseMirror blockquote {
-    border-left: 3px solid hsl(var(--border));
-    padding-left: 1rem;
-    color: hsl(var(--muted-foreground));
-}
-
 .tiptap-textarea .ProseMirror p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
-    color: hsl(var(--muted-foreground));
-    pointer-events: none;
     float: left;
     height: 0;
-}
-
-.tiptap-textarea .ProseMirror:focus {
-    outline: none;
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
 }
 </style>

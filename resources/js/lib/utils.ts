@@ -540,3 +540,26 @@ export const getCategoryConfig = (category?: string | null) => {
         class: 'bg-muted text-muted-foreground ring-border',
     }
 }
+
+
+export const capitalize = (value: string | null | undefined) => {
+    if (!value) return 'Not specified'
+
+    return value
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, char => char.toUpperCase())
+}
+
+
+export const formatDateTime = (date: string | null | undefined) => {
+    if (!date) return 'Not available'
+
+    const parsedDate = new Date(date)
+
+    if (Number.isNaN(parsedDate.getTime())) return 'Not available'
+
+    return new Intl.DateTimeFormat('en-PH', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    }).format(parsedDate)
+}

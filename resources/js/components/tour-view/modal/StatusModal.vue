@@ -95,8 +95,7 @@ function cancelChanges() {
             <!-- Status Select -->
             <div class="space-y-2">
                 <Label>Status</Label>
-
-                <SelectMenu v-model="statusType" :options="statusOptions" :enable-clear="false" />
+                <SelectMenu v-model="statusType" :options="statusOptions" :enable-clear="false" class="overflow-auto" />
             </div>
 
             <!-- Status Information -->

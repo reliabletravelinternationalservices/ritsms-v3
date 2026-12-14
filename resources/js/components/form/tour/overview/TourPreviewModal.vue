@@ -88,7 +88,7 @@ function displayValue(value: string | null | undefined): string {
 
 <template>
     <AppModal v-model:open="isOpen" title="Tour Preview" description="Review how your tour details will be presented."
-        width="extra-large">
+        width="extra-large" dismissible>
         <div class="space-y-6">
 
             <!-- ================================== -->

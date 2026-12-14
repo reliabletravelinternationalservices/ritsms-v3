@@ -17,7 +17,7 @@ class ViewTourController extends Controller
 
     public function index(Tour $tour)
     {
-        $tour->load(['thumbnail']);
+        $tour->load(['thumbnail', 'itinerary']);
         return Inertia::render('admin/tour/ViewTour', [
             'tour' => [
                 ...$tour->only([
@@ -43,6 +43,12 @@ class ViewTourController extends Controller
                     'url',
                     'alt_text',
                 ]),
+                'itinerary' => $tour->itinerary?->only([
+                    'id',
+                    'day_no',
+                    'title',
+                    'activities',
+                ]),
                 'status' => Status::fromTour(
                     $tour->state,
                     $tour->visibility
@@ -60,6 +66,6 @@ class ViewTourController extends Controller
             'visibility' => $status->visibility(),
         ]);
 
-        return back();
+        return redirect()->back();
     }
 }

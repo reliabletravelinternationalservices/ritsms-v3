@@ -196,6 +196,18 @@ export interface TourViewData {
     terms_and_conditions: string | null
     booking_deadline: string | null
     notes: string | null
+
+    // relationship
+    itinerary: TourViewItinerary[]  | null;
     created_at?: string | null;
     updated_at?: string | null;
+}
+
+
+
+export interface TourViewItinerary {
+    id: number
+    day_no: number
+    title: string
+    activities: string | null
 }

@@ -138,7 +138,7 @@ class Tour extends Model
     // REFERENCE
 
 
-    public function itineraries(): HasMany
+    public function itinerary(): HasMany
     {
         return $this->hasMany(Itinerary::class);
     }

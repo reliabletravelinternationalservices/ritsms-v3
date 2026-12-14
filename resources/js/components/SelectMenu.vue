@@ -1,8 +1,10 @@
 <script setup lang="ts">
+
 import {
     Select,
     SelectContent,
     SelectItem,
+    SelectPortal,
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select'
@@ -67,10 +69,13 @@ function clearValue(event: MouseEvent) {
             </button>
         </SelectTrigger>
 
-        <SelectContent class="max-h-60 overflow-y-auto">
-            <SelectItem v-for="option in props.options" :key="option.value" :value="option.value">
-                {{ option.label }}
-            </SelectItem>
-        </SelectContent>
+        <!-- Render dropdown outside modal DOM -->
+        <SelectPortal>
+            <SelectContent position="popper" class="z-[10000] max-h-60 overflow-y-auto">
+                <SelectItem v-for="option in props.options" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                </SelectItem>
+            </SelectContent>
+        </SelectPortal>
     </Select>
 </template>
