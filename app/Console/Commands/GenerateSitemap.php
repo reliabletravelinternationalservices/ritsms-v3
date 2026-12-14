@@ -137,7 +137,7 @@ class GenerateSitemap extends Command
             }
         });
 
-        $sitemap->writeToFile(public_path('sitemap.xml'));
+        $sitemap->writeToFile(public_path('shared/sitemap.xml'));
 
         $this->info('Sitemap generated successfully.');
 

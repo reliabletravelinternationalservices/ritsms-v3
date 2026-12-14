@@ -21,7 +21,7 @@ services:
       - "9000"
     volumes:
       - uploads:/var/www/html/storage/app/public
-      - sitemap:/var/www/html/public/sitemap.xml
+      - public-files:/var/www/html/public/shared
     depends_on:
       mysql:
         condition: service_healthy
@@ -46,7 +46,7 @@ services:
       - "80"
     volumes:
       - uploads:/var/www/html/public/storage:ro
-      - sitemap:/var/www/html/public/sitemap.xml:ro
+      - public-files:/var/www/html/public/shared:ro
     depends_on:
       - app
 
@@ -131,5 +131,5 @@ volumes:
     name: rits-production-redis-data
   uploads:
     name: rits-production-uploads
-  sitemap:
-    name: rits-production-sitemap
+  public-files:
+    name: rits-production-public-files
