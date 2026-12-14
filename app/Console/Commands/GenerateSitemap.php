@@ -8,6 +8,7 @@ use App\Models\PackageGroup;
 use Illuminate\Console\Command;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
+use Illuminate\Support\Facades\URL as ForceUrl;
 
 class GenerateSitemap extends Command
 {
@@ -17,7 +18,11 @@ class GenerateSitemap extends Command
 
     public function handle(): int
     {
+        ForceUrl::forceRootUrl(config('app.url'));
+        ForceUrl::forceScheme('https');
+
         $sitemap = Sitemap::create();
+
 
         /*
         |--------------------------------------------------------------------------
@@ -59,10 +64,9 @@ class GenerateSitemap extends Command
                         $destination->slug
                     )
                 )
-                ->setPriority(0.9)
-                ->setLastModificationDate($destination->updated_at)
+                    ->setPriority(0.9)
+                    ->setLastModificationDate($destination->updated_at)
             );
-
         });
 
         /*
@@ -81,10 +85,9 @@ class GenerateSitemap extends Command
                             $package->slug
                         )
                     )
-                    ->setPriority(0.9)
-                    ->setLastModificationDate($package->updated_at)
+                        ->setPriority(0.9)
+                        ->setLastModificationDate($package->updated_at)
                 );
-
             });
 
         /*
@@ -103,10 +106,9 @@ class GenerateSitemap extends Command
                             $package->slug
                         )
                     )
-                    ->setPriority(0.9)
-                    ->setLastModificationDate($package->updated_at)
+                        ->setPriority(0.9)
+                        ->setLastModificationDate($package->updated_at)
                 );
-
             });
 
         /*
