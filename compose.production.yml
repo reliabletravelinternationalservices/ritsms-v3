@@ -21,6 +21,7 @@ services:
       - "9000"
     volumes:
       - uploads:/var/www/html/storage/app/public
+      - sitemap:/var/www/html/public/sitemap.xml
     depends_on:
       mysql:
         condition: service_healthy
@@ -37,14 +38,15 @@ services:
     restart: unless-stopped
 
     # FOR LOCAL TESTING, USE THE FOLLOWING PORTS MAPPING
-    ports:
-    - "8000:80"
+    # ports:
+    # - "8000:80"
 
     # FOR PRODUCTION, USE THE FOLLOWING INSTEAD OF THE ABOVE PORTS MAPPING
-    # expose:
-    #   - "80"
+    expose:
+      - "80"
     volumes:
       - uploads:/var/www/html/public/storage:ro
+      - sitemap:/var/www/html/public/sitemap.xml:ro
     depends_on:
       - app
 
@@ -129,3 +131,5 @@ volumes:
     name: rits-production-redis-data
   uploads:
     name: rits-production-uploads
+  sitemap:
+    name: rits-production-sitemap
