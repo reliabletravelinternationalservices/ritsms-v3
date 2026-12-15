@@ -43,12 +43,14 @@ class ViewTourController extends Controller
                     'url',
                     'alt_text',
                 ]),
-                'itinerary' => $tour->itinerary?->only([
-                    'id',
-                    'day_no',
-                    'title',
-                    'activities',
-                ]),
+                'itinerary' => $tour->itinerary
+                    ->map(fn($day) => $day->only([
+                        'id',
+                        'day_no',
+                        'title',
+                        'activities',
+                    ]))
+                    ->values(),
                 'status' => Status::fromTour(
                     $tour->state,
                     $tour->visibility

@@ -9,18 +9,18 @@ use Illuminate\Http\UploadedFile;
 class OverviewData
 {
     public function __construct(
-        public string $name,
-        public ?string $description,
-        public ?string $highlights,
-        public ?string $inclusions,
-        public ?string $exclusions,
-        public ?string $terms_and_conditions,
-        public ?string $category,
-        public ?int $duration,
-        public ?string $itinerary_type,
-        public ?string $booking_deadline,
-        public ?UploadedFile $thumbnail,
-        public ?bool $remove_thumbnail,
+        public readonly string $name,
+        public readonly ?string $description,
+        public readonly ?string $highlights,
+        public readonly ?string $inclusions,
+        public readonly ?string $exclusions,
+        public readonly ?string $terms_and_conditions,
+        public readonly ?string $category,
+        public readonly ?int $duration,
+        public readonly ?string $itinerary_type,
+        public readonly ?string $booking_deadline,
+        public readonly ?UploadedFile $thumbnail,
+        public readonly ?bool $remove_thumbnail,
     ) {}
 
     public static function from(array $data): self

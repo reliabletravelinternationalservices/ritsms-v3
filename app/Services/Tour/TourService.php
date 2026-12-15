@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Tour;
 
+use App\Data\ItineraryData;
 use App\DTOs\Filters\FilterData;
 use App\DTOs\Tours\OverviewData;
 use App\Enums\Generators\CodePrefix;
@@ -16,6 +17,7 @@ use App\Services\Storage\MediaService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class TourService
 {
@@ -107,33 +109,6 @@ class TourService
             ->withQueryString();
     }
 
-    /*
-    |--------------------------------------------------------------------------------------
-    | CREATE TOUR OVERVIEW
-    |--------------------------------------------------------------------------------------
-    */
-    public function create(array $data)
-    {
-        return Tour::create($data);
-    }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | UPDATE TOUR
-    |--------------------------------------------------------------------------------------
-    */
-    public function update(Tour $tour, array $data)
-    {
-        return $tour->update($data);
-    }
-
-    public function updateStatus(Tour $tour, array $data)
-    {
-        return $tour->update([
-            'visibility' => $data['visibility'],
-            'state' => $data['state'],
-        ]);
-    }
 
     /*
     |------------------------------------------------------------------------------------------
@@ -317,7 +292,7 @@ class TourService
     public function updateMediaOrder(Tour $tour, array $data)
     {
         $orderedMedia = collect($data)
-            ->filter(fn ($item) => isset($item['id']))
+            ->filter(fn($item) => isset($item['id']))
             ->keyBy('id');
 
         if ($orderedMedia->isNotEmpty()) {

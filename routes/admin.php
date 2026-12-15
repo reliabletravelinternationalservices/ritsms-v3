@@ -37,9 +37,10 @@ use App\Http\Controllers\Admin\Quotation\DeleteQuotationController;
 use App\Http\Controllers\Admin\Quotation\EditQuotationController;
 use App\Http\Controllers\Admin\Quotation\QuotationManagementController;
 use App\Http\Controllers\Admin\Quotation\ViewQuotationController;
-use App\Http\Controllers\Admin\Tour\CreateItineraryController;
 use App\Http\Controllers\Admin\Tour\CreateTourController;
 use App\Http\Controllers\Admin\Tour\DeleteTourController;
+use App\Http\Controllers\Admin\Tour\EditAssetController;
+use App\Http\Controllers\Admin\Tour\EditItineraryController;
 use App\Http\Controllers\Admin\Tour\EditTourController;
 use App\Http\Controllers\Admin\Tour\TourManagementController;
 use App\Http\Controllers\Admin\Tour\ViewTourController;
@@ -171,14 +172,20 @@ Route::domain(config('domain.admin'))->group(function () {
                     Route::controller(TourManagementController::class)->group(function () {
                         Route::get('/', 'index')->name('index');
                     });
-                });
 
-                Route::prefix('itinerary')->group(function () {
-                    Route::name('itinerary.')->group(function () {
 
-                        Route::controller(CreateItineraryController::class)->group(function () {
-                            Route::get('/create', 'index')->name('index');
-                            Route::post('/create', 'store')->name('index');
+
+                    Route::prefix('{tour}/itinerary')->group(function () {
+                        Route::controller(EditItineraryController::class)->group(function () {
+                            Route::get('/edit', 'index')->name('itinerary.edit.index');
+                            Route::put('/update', 'update')->name('itinerary.edit.update');
+                        });
+                    });
+
+                    Route::prefix('{tour}/assets')->group(function () {
+                        Route::controller(EditAssetController::class)->group(function () {
+                            Route::get('/edit', 'index')->name('assets.edit.index');
+                            Route::put('/update', 'update')->name('assets.edit.update');
                         });
                     });
                 });

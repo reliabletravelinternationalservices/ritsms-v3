@@ -140,7 +140,7 @@ class Tour extends Model
 
     public function itinerary(): HasMany
     {
-        return $this->hasMany(Itinerary::class);
+        return $this->hasMany(Itinerary::class)->orderBy('day_no');;
     }
 
     public function schedules(): HasMany
@@ -179,7 +179,7 @@ class Tour extends Model
 
 
 
-    public function media(): MorphMany
+    public function images(): MorphMany
     {
         return $this->morphMany(Media::class, 'mediable')
             ->orderBy('sort_order');

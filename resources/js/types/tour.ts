@@ -211,3 +211,5 @@ export interface TourViewItinerary {
     title: string
     activities: string | null
 }
+
+

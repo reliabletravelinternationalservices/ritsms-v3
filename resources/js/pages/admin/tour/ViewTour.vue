@@ -41,14 +41,12 @@ import TourPreviewSection from '@/components/tour-view/TourPreviewSection.vue'
 import TourInformationSection from '@/components/tour-view/TourInformationSection.vue'
 import TourMediaAssetSection from '@/components/tour-view/TourMediaAssetSection.vue'
 import TourItinerarySection from '@/components/tour-view/TourItinerarySection.vue'
-import EditItineraryModal from '@/components/tour-view/modal/EditItineraryModal.vue'
 
 interface Props {
     tour: TourViewData
 }
 
 const props = defineProps<Props>()
-
 // --------------------------------------------------
 // BREADCRUMBS
 // --------------------------------------------------
@@ -77,6 +75,9 @@ const {
     openStatusModal,
     updateStatus,
 } = useTourStatusModal()
+
+
+
 
 // --------------------------------------------------
 // ACTIVE SECTION
@@ -341,7 +342,8 @@ const badgeColor = (color: string) => {
             <!-- 03. ITINERARY -->
             <!-- ====================================== -->
 
-            <TourItinerarySection v-else-if="activeSection === 'itinerary'" :itinerary="tour.itinerary" />
+            <TourItinerarySection v-else-if="activeSection === 'itinerary'" :itinerary="tour.itinerary"
+                :tour-id="tour.id" />
 
             <!-- ====================================== -->
             <!-- 04. HOTELS -->
