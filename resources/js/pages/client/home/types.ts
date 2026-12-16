@@ -13,7 +13,6 @@ export interface ImageProps {
 
 
 
-
 export interface ServiceProps {
     id: number,
     name: string,

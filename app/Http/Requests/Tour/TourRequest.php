@@ -81,11 +81,6 @@ class TourRequest extends FormRequest
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
             ],
-
-            'remove_thumbnail' => [
-                'sometimes',
-                'boolean',
-            ],
         ];
     }
 

@@ -1,41 +1,49 @@
 import { generateClientId } from '@/lib/utils'
-import type { ImageData, MediaAsset } from '@/types/media'
-import { reactive } from 'vue'
+import { AssetType, type ImageData, type MediaAsset } from '@/types/media'
+import { computed, ref } from 'vue'
 
 export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
-    const images = reactive<ImageData[]>(initialize(gallery))
+
+    const initialData = ref<ImageData[]>([])
+    const images = ref<ImageData[]>(initialize(gallery))
+
 
     function initialize(gallery: MediaAsset[] | null){
-        return (gallery ?? []).map((asset, index) => ({
+        const data = (gallery ?? []).map((asset, index) => ({
             key: `existing-${asset.id}`,
+            assetId: asset.id,
             name: asset.name,
             url: asset.url,
-            type: 'existing' as const,
+            type: AssetType.EXISTING,
             size: asset.size,
             sort_order: asset.sort_order ?? index,
         }))
+
+        initialData.value.push( ...data)
+        return data;
     }
 
     function addImages(files: File[]) {
         const uploaded = files.map((file) => ({
             key: `new-${generateClientId()}`,
+            assetId: null,
             name: file.name,
             url: URL.createObjectURL(file),
             file,
-            type: 'new' as const,
+            type: AssetType.NEW,
             size: file.size,
-            sort_order: images.length,
+            sort_order: images.value.length,
         }))
 
-        images.push(...uploaded)
+        images.value.push(...uploaded)
     }
 
    function removeImage(key: string) {
-        const index = images.findIndex(image => image.key === key)
+        const index = images.value.findIndex(image => image.key === key)
 
         if (index === -1) return
 
-        const [image] = images.splice(index, 1)
+        const [image] = images.value.splice(index, 1)
 
         if (image.type === 'new') {
             URL.revokeObjectURL(image.url)
@@ -45,13 +53,20 @@ export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
     }
     
     function updateSortOrder() {
-        images.forEach((image, index) => {
-            image.sort_order = index
-        })
+        images.value = images.value.map((image, index) => ({
+            ...image,
+            sort_order: index,
+        }))
     }
 
+
+    const isDirty = computed(() => {
+        return JSON.stringify(images.value) !== JSON.stringify(initialData.value)
+    })
+    
     return {
         images,
+        isDirtyImages: isDirty,
         addImages,
         removeImage,
         updateSortOrder,

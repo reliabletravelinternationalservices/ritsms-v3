@@ -39,13 +39,17 @@ export interface MediaAsset {
 }
 
 
-type ImageType = 'new' | 'existing'
+export enum AssetType{
+    NEW ='new',
+    EXISTING =  'existing'
+}
 export interface ImageData {
     key: string
+    assetId: number | null
     name: string
     url: string
     file?: File
-    type: ImageType
+    type: AssetType
     size: number
     sort_order: number
 }

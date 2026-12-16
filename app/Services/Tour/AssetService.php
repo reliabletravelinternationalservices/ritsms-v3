@@ -25,7 +25,9 @@ class AssetService
     {
         $asset = AssetData::from($data);
 
-        return DB::transaction(function () use ($tour, $asset) {
+
+
+        return DB::transaction(function () use ($tour) {
 
             return $tour->refresh();
         });

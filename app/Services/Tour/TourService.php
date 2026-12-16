@@ -9,62 +9,65 @@ use App\DTOs\Filters\FilterData;
 use App\DTOs\Tours\OverviewData;
 use App\Enums\Generators\CodePrefix;
 use App\Enums\Storage\Collection;
+use App\Enums\Storage\Directory;
 use App\Enums\Storage\Disk;
 use App\Enums\Tour\State;
 use App\Enums\Tour\Visibility;
 use App\Models\Tour;
-use App\Services\Storage\MediaService;
-use Illuminate\Http\UploadedFile;
+use App\Services\Media\MediaService;
+use App\Services\Storage\FileService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class TourService
 {
-    public function __construct(protected MediaService $service) {}
-
-    public function createTour(array $data)
+    public function __construct(protected readonly MediaService $mediaService) {}
+    public function createTour(array $data): Tour
     {
         $data = OverviewData::from($data);
 
-        return DB::transaction(function () use ($data) {
+        $tour = DB::transaction(fn() => Tour::create([
+            ...$data->toArray(),
+            'code' => generateCode(CodePrefix::TOUR, Tour::class),
+            'slug' => generateSlug($data->name, Tour::class),
+        ]));
 
-            $tour = Tour::create([
-                ...$data->toArray(),
-                'code' => generateCode(CodePrefix::TOUR, Tour::class),
-                'slug' => generateSlug($data->name, Tour::class),
-            ]);
+        if ($data->thumbnail) {
+            $this->mediaService->store(
+                directory: Directory::TOURS,
+                collection: Collection::THUMBNAIL,
+                file: $data->thumbnail,
+                model: $tour,
+            );
+        }
 
-            if ($data->thumbnail !== null) {
-                $this->service->store(
-                    file: $data->thumbnail,
-                    model: $tour,
-                    collection: Collection::THUMBNAIL,
-                    disk: Disk::PUBLIC,
-                );
-            }
-
-            return $tour;
-        });
+        return $tour->load('thumbnail');
     }
 
     public function updateTour(Tour $tour, array $data): Tour
     {
         $data = OverviewData::from($data);
 
-        return DB::transaction(function () use ($tour, $data): Tour {
+        DB::transaction(function () use ($tour, $data): void {
             $tour->update($data->toArray());
-            $this->service->update(
+        });
+
+        if ($data->thumbnail) {
+
+            $existingThumbnail = $tour->thumbnail;
+
+            $this->mediaService->update(
+                directory: Directory::TOURS,
+                collection: Collection::THUMBNAIL,
                 file: $data->thumbnail,
                 model: $tour,
-                collection: Collection::THUMBNAIL,
-                disk: Disk::PUBLIC,
-                removeExisting: $data->remove_thumbnail,
+                removedMediaIds: $existingThumbnail
+                    ? [$existingThumbnail->id]
+                    : [],
             );
-            $tour->refresh();
+        }
 
-            return $tour->load(['thumbnail']);
-        });
+        return $tour->load('thumbnail');
     }
 
     public function getTours(array $filters = [])
@@ -114,175 +117,6 @@ class TourService
     |------------------------------------------------------------------------------------------
     | DELETE & RESTORE TOUR
     |------------------------------------------------------------------------------------------
-    */
-    public function delete(Tour $tour)
-    {
-        $tour->update([
-            'state' => State::ARCHIVED->value,
-            'visibility' => Visibility::PRIVATE->value,
-        ]);
-
-        $tour->delete();
-    }
-
-    public function restore(Tour $tour)
-    {
-        $tour->restore();
-
-        $tour->update([
-            'state' => State::PUBLISHED,
-            'visibility' => Visibility::PRIVATE->value,
-        ]);
-    }
-
-    // public function forceDelete(Tour $tour)
-    // {
-    //     $tour->load('media');
-
-    //     $mediaIDs = $tour->media->pluck('id')->toArray();
-
-    //     $tour->update([
-    //         'state' => State::ARCHIVED->value,
-    //         'visibility' => Visibility::PRIVATE->value,
-    //     ]);
-
-    //     $tour->forceDelete();
-
-    //     $this->deleteMediaById($tour, $mediaIDs);
-    // }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | UPDATE ITINERARIES
-    |--------------------------------------------------------------------------------------
-    */
-    public function updateItineraries(Tour $tour, array $data)
-    {
-        $tour->itineraries()->forceDelete();
-
-        return $tour->itineraries()->createMany($data);
-    }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | UPDATE ROUTES
-    |--------------------------------------------------------------------------------------
-    */
-    public function updateRoutes(Tour $tour, array $data)
-    {
-        $tour->routes()->forceDelete();
-
-        return $tour->routes()->createMany($data);
-    }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | UPDATE HOTELS
-    |--------------------------------------------------------------------------------------
-    */
-    public function updateHotels(Tour $tour, array $data)
-    {
-        $tour->hotels()->forceDelete();
-
-        return $tour->hotels()->createMany($data);
-    }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | UPDATE DEPARTURES
-    |--------------------------------------------------------------------------------------
-    */
-    public function updateDepartures(Tour $tour, array $data)
-    {
-        $tour->departures()->forceDelete();
-
-        return $tour->departures()->createMany($data);
-    }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | UPDATE MULTIPLE IMAGES
-    |--------------------------------------------------------------------------------------
-    */
-    // public function updateMultipleImages(Tour $tour, array $data)
-    // {
-    //     $directory = $this->mediaService->getTourFolderPath($tour->id, Collection::GALLERY);
-
-    //     $existingImageCount = $tour->media()->where('type', 'image')->count();
-    //     foreach ($data as $index => $image) {
-
-    //         $orderNumber = $existingImageCount + ($index + 1);
-    //         $this->createMedia(
-    //             $tour,
-    //             $image,
-    //             'image',
-    //             $orderNumber
-    //         );
-    //     }
-    // }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | CREATE VIDEO
-    |--------------------------------------------------------------------------------------
-    */
-    // public function createVideo(Tour $tour, UploadedFile $file, int $orderNumber = 1)
-    // {
-    //     $this->createMedia(
-    //         $tour,
-    //         $file,
-    //         'video',
-    //         $orderNumber,
-    //         true,
-    //     );
-    // }
-
-    /*
-    |--------------------------------------------------------------------------------------
-    | CREATE MEDIA
-    |--------------------------------------------------------------------------------------
-    */
-    // public function createMedia(
-    //     Tour $tour,
-    //     UploadedFile $file,
-    //     string $type = 'image' | 'video',
-    //     int $orderNumber = 1,
-    //     bool $includeSize = false,
-    // ) {
-
-    //     $collection = '';
-    //     $path = '';
-
-    //     if ($type == 'image') {
-    //         $collection = Collection::GALLERY;
-    //         $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
-
-    //         $path = $this->mediaService->storeImage(
-    //             $file,
-    //             $directory,
-    //         );
-    //     } else {
-    //         $collection = Collection::VIDEO;
-    //         $directory = $this->mediaService->getTourFolderPath($tour->id, $collection);
-    //         $path = $this->mediaService->storeVideo(
-    //             $file,
-    //             $directory,
-    //         );
-    //     }
-
-    //     $size = $includeSize ? Storage::disk('public')->size($path) : null;
-    //     $tour->media()->create([
-    //         'collection' => $collection,
-    //         'file_name' => basename($path),
-    //         'file_path' => $path,
-    //         'alt_text' => basename($path),
-    //         'disk' => 'public',
-    //         'type' => $type,
-    //         'mime_type' => $file->getMimeType(),
-    //         'size' => $size,
-    //         'order' => $orderNumber,
-    //     ]);
-    // }
 
     /*
     |--------------------------------------------------------------------------------------

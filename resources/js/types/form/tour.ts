@@ -67,5 +67,4 @@ export interface TourForm {
     policies: string
     thumbnail: File | null
     existing_thumbnail: string | null
-    remove_thumbnail: boolean
 }

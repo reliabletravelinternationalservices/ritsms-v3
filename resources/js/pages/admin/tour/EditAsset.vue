@@ -1,30 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Head } from '@inertiajs/vue3'
-
-import {
-    ImagePlus,
-    Video,
-    Upload,
-    Trash2,
-    RotateCcw,
-    GripVertical,
-} from '@lucide/vue'
+import { Head, useForm } from '@inertiajs/vue3'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import type { BreadcrumbItem } from '@/types'
-
-
-
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card'
-
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import ScrollToTopButton from '@/components/ScrollToTopButton.vue'
 import SaveButton from '@/components/form/tour/button/SaveButton.vue'
 import FormHeader from '@/components/form/tour/FormHeader.vue'
@@ -32,29 +10,90 @@ import FormMain from '@/components/form/tour/FormMain.vue'
 import NavButton from '@/components/form/tour/button/NavButton.vue'
 import FormNav from '@/components/form/tour/FormNav.vue'
 import FormField from '@/components/form/tour/FormField.vue'
-import AppImage from '@/components/AppImage.vue'
 import GallerySection from '@/components/edit-tour-assets/GallerySection.vue'
 import FormBody from '@/components/form/tour/FormBody.vue'
+import { truncateText } from '@/lib/utils'
+import { ImageData, MediaAsset } from '@/types/media'
+import { useEditGalleryAsset } from '@/composables/tour/tour-assets/useEditGalleryAsset'
+import { AssetSection, useEditAssetSection } from '@/composables/tour/tour-assets/useEditAssetSection'
+import VideoSection from '@/components/edit-tour-assets/VideoSection.vue'
+import { useEditVideoAsset } from '@/composables/tour/tour-assets/useEditVideoAsset'
+import { computed } from 'vue'
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Tours', href: '/admin/tours' },
-    { title: 'Assets', href: '#' },
-]
-
-const ASSET_SECTION = {
-    GALLERY: 'gallery',
-    VIDEO: 'video',
-} as const
-
-const activeSection = ref(ASSET_SECTION.GALLERY)
-
-const isActive = (section: string) => activeSection.value === section
-
-const setSection = (section: string) => {
-    activeSection.value = section
+interface Props {
+    tour: {
+        id: number,
+        name: string
+    },
+    galleryAsset: MediaAsset[] | null
+    videoAsset: MediaAsset | null
 }
 
+const props = defineProps<Props>()
 
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Tour Management',
+        href: route('admin.tours.index'),
+    },
+    {
+        title: truncateText(props.tour.name),
+        href: route('admin.tours.view.index', {
+            tour: props.tour.id,
+        }),
+    },
+    {
+        title: 'Manage Asset',
+        href: route('admin.tours.assets.edit.index', {
+            tour: props.tour.id,
+        }),
+    },
+]
+
+
+const {
+    isActive,
+    setSection,
+} = useEditAssetSection()
+
+const {
+    images,
+    isDirtyImages,
+    addImages,
+    removeImage,
+    updateSortOrder,
+} = useEditGalleryAsset(props.galleryAsset)
+
+const {
+    video,
+    isDirtyVideo,
+    addFile,
+    removeFile,
+} = useEditVideoAsset(props.videoAsset)
+
+type FormData = {
+    images: ImageData[] | null
+    video: ImageData | undefined
+}
+
+const form = useForm<FormData>({
+    images: [],
+    video: undefined,
+})
+
+
+
+function saveAssetChanges() {
+    form.images = images.value.length > 0 ? [...images.value] : null
+    form.video = video.value
+
+    form.post(route('admin.tours.assets.edit.update', { tour: props.tour.id }), {
+        forceFormData: true,
+        preserveScroll: true,
+    })
+}
+
+const isDirty = computed(() => isDirtyImages && isDirtyVideo)
 </script>
 
 <template>
@@ -64,90 +103,26 @@ const setSection = (section: string) => {
 
         <FormMain>
             <FormHeader>
-                <SaveButton disabled />
+                <SaveButton :disabled="!isDirty" @create="saveAssetChanges" />
             </FormHeader>
 
             <FormBody>
                 <FormNav class="p-2">
-                    <NavButton label="Image Gallery" :active="isActive(ASSET_SECTION.GALLERY)" :loading="false"
-                        :error="false" @click="setSection(ASSET_SECTION.GALLERY)" />
+                    <NavButton label="Image Gallery" :active="isActive(AssetSection.GALLERY)" :loading="false"
+                        :error="false" @click="setSection(AssetSection.GALLERY)" />
 
-                    <NavButton label="Promotional Video" :active="isActive(ASSET_SECTION.VIDEO)" :loading="false"
-                        :error="false" @click="setSection(ASSET_SECTION.VIDEO)" />
+                    <NavButton label="Promotional Video" :active="isActive(AssetSection.VIDEO)" :loading="false"
+                        :error="false" @click="setSection(AssetSection.VIDEO)" />
                 </FormNav>
 
                 <FormField>
 
-                    <GallerySection v-if="isActive(ASSET_SECTION.GALLERY)" :gallery="[]" />
+                    <GallerySection v-if="isActive(AssetSection.GALLERY)" v-model="images" @add="addImages"
+                        @remove="removeImage" @sort="updateSortOrder" />
 
-                    <!-- PROMOTIONAL VIDEO -->
-                    <div v-if="isActive(ASSET_SECTION.VIDEO)">
-                        <Card class="overflow-hidden">
-                            <CardHeader class="border-b">
-                                <CardTitle class="flex items-center gap-3 text-base">
-                                    <span
-                                        class="flex size-10 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400">
-                                        <Video class="size-5" />
-                                    </span>
+                    <VideoSection v-if="isActive(AssetSection.VIDEO)" v-model="video" @add="addFile"
+                        @remove="removeFile" @update="video && (video.name = $event)" />
 
-                                    <div>
-                                        <p>Promotional Video</p>
-                                        <p class="text-xs font-normal text-muted-foreground">
-                                            Manage your tour promotional video.
-                                        </p>
-                                    </div>
-                                </CardTitle>
-                            </CardHeader>
-
-                            <CardContent class="space-y-5 p-4 md:p-6">
-                                <!-- VIDEO PREVIEW -->
-                                <div class="overflow-hidden rounded-xl border">
-                                    <div
-                                        class="relative flex aspect-video max-h-96 items-center justify-center bg-black">
-                                        <div class="flex flex-col items-center gap-3 text-white/70">
-                                            <Video class="size-12" />
-                                            <p class="text-sm font-medium">
-                                                Promotional Video Preview
-                                            </p>
-                                            <p class="text-xs text-white/50">
-                                                Video preview placeholder
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div class="space-y-3 p-3">
-                                        <Input model-value="Tokyo Travel Promotional Video" placeholder="Video name" />
-
-                                        <div class="flex items-center justify-between">
-                                            <p class="text-xs text-muted-foreground">
-                                                24.5 MB
-                                            </p>
-
-                                            <Button type="button" variant="ghost" size="sm" class="text-destructive">
-                                                <Trash2 class="mr-2 size-4" />
-                                                Remove
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- VIDEO INFORMATION -->
-                                <div class="space-y-1">
-                                    <p class="text-xs text-muted-foreground">
-                                        Only one promotional video is allowed per tour.
-                                    </p>
-
-                                    <p class="text-xs text-muted-foreground">
-                                        Maximum video duration: 1 minute (60 seconds).
-                                    </p>
-
-                                    <p class="text-xs text-muted-foreground">
-                                        Supported formats: MP4, MOV and WebM.
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
                 </FormField>
             </FormBody>
         </FormMain>

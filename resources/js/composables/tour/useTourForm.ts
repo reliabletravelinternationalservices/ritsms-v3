@@ -22,7 +22,6 @@ export const useTourForm = () => {
         policies: '',
         thumbnail: null,
         existing_thumbnail: '',
-        remove_thumbnail: false,
     })
     
     const isPreview = ref(false);
@@ -42,7 +41,6 @@ export const useTourForm = () => {
             itinerary_type: tour.itinerary_type ?? '',
             thumbnail: null,
             existing_thumbnail: tour.existing_thumbnail?? '',
-            remove_thumbnail: false,
         }
 
         form.defaults(data)

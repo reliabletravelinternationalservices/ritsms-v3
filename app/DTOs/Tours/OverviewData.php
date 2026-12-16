@@ -20,7 +20,6 @@ class OverviewData
         public readonly ?string $itinerary_type,
         public readonly ?string $booking_deadline,
         public readonly ?UploadedFile $thumbnail,
-        public readonly ?bool $remove_thumbnail,
     ) {}
 
     public static function from(array $data): self
@@ -39,11 +38,9 @@ class OverviewData
             itinerary_type: $data['itinerary_type'] ?? null,
             booking_deadline: $data['booking_deadline'] ?? null,
             thumbnail: $data['thumbnail'] ?? null,
-            remove_thumbnail: isset($data['remove_thumbnail'])
-                ? $data['remove_thumbnail'] === '1'
-                : null,
         );
     }
+
     public function toArray(): array
     {
         return [

@@ -4,6 +4,7 @@ import { ImagePlus, Upload, X, Image as ImageIcon } from '@lucide/vue'
 import InputError from '@/components/InputError.vue'
 import { useTourFormProvider } from '@/provider/form/tour/tour-form-provider'
 import Label from '../../Label.vue'
+import AppImage from '@/components/AppImage.vue'
 
 const { form } = useTourFormProvider()
 
@@ -33,14 +34,11 @@ function handleFileChange(event: Event) {
 
     // A new image replaces the existing thumbnail.
     form.thumbnail = file
-    form.remove_thumbnail = false
 
     input.value = ''
 }
 
 function removeThumbnail() {
-    const hasExistingThumbnail = !!form.existing_thumbnail
-
     if (previewUrl.value) {
         URL.revokeObjectURL(previewUrl.value)
         previewUrl.value = null
@@ -48,9 +46,6 @@ function removeThumbnail() {
 
     form.thumbnail = null
     form.existing_thumbnail = null
-
-    // Only request server-side deletion if an existing image was present.
-    form.remove_thumbnail = hasExistingThumbnail
 }
 
 watch(
@@ -89,7 +84,7 @@ onBeforeUnmount(() => {
                     class="w-full overflow-hidden rounded-lg border border-dashed border-muted-foreground/30 bg-background">
                     <!-- IMAGE PREVIEW -->
                     <div v-if="currentPreview" class="relative w-full">
-                        <img :src="currentPreview" alt="Tour thumbnail preview"
+                        <AppImage :src="currentPreview" alt="Tour thumbnail preview"
                             class="aspect-video w-full object-cover" />
 
                         <div

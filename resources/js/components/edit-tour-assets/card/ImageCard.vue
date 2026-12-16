@@ -26,8 +26,8 @@ const emit = defineEmits<{ remove: [key: string] }>()
 
             <!-- DRAG HANDLE -->
             <div
-                class="drag-handle absolute right-2 top-2 flex size-7 items-center justify-center rounded-md bg-black/50 text-white backdrop-blur-sm">
-                <GripVertical class="size-4" />
+                class="drag-handle absolute right-2 top-2 z-10 flex size-8 cursor-grab items-center justify-center rounded-md bg-black/50 text-white backdrop-blur-sm active:cursor-grabbing">
+                <GripVertical class="size-4 pointer-events-none" />
             </div>
 
             <!-- REMOVE -->
