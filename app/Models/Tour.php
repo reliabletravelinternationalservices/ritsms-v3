@@ -183,7 +183,7 @@ class Tour extends Model
     public function video(): MorphOne
     {
         return $this->morphOne(Media::class, 'mediable')
-            ->where('collection', Collection::VIDEO->value);
+            ->where('collection', Collection::PROMOTIONAL_VIDEO->value);
     }
 
     public function badges(): MorphToMany

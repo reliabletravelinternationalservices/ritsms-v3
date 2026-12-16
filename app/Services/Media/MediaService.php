@@ -9,15 +9,11 @@ use App\Enums\Storage\Directory;
 use App\Enums\Storage\Disk;
 use App\Models\Media;
 use App\Services\Storage\FileService;
-use App\Settings\FileSettings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\ImageManager;
-use RuntimeException;
+use Illuminate\Support\Str;
 
 class MediaService
 {
@@ -25,18 +21,19 @@ class MediaService
         private readonly FileService $fileService,
     ) {}
 
-
-    // STORE MEDIA AND FILE
+    /**
+     * Store media and its physical file.
+     */
     public function store(
         Directory $directory,
         UploadedFile $file,
         Collection $collection,
         Model $model,
         Disk $disk = Disk::PUBLIC,
+        int $sort_order = 0,
         ?string $name = null,
         ?string $altText = null,
     ): Media {
-
         $path = $this->fileService->store(
             file: $file,
             directory: $directory->withId($model->getKey()),
@@ -45,40 +42,16 @@ class MediaService
         );
 
         try {
-
-            return DB::transaction(function () use (
-                $model,
-                $path,
-                $file,
-                $disk,
-                $collection,
-                $name,
-                $altText,
-            ) {
-                return $model->morphMany(Media::class, 'mediable')->create([
-                    'uuid' => Str::uuid(),
-
-                    'name' => $name,
-                    'file_name' => basename($path),
-                    'original_name' => $file->getClientOriginalName(),
-
-                    'mime_type' => FileSettings::IMAGE_MIME_TYPE,
-                    'extension' => FileSettings::IMAGE_FORMAT,
-                    'size' => Storage::disk($disk->value)->size($path),
-
-                    'original_mime_type' => $file->getMimeType(),
-                    'original_extension' => $file->getClientOriginalExtension(),
-                    'original_size' => $file->getSize(),
-
-                    'disk' => $disk->value,
-                    'path' => $path,
-
-                    'collection' => $collection->value,
-                    'alt_text' => $altText,
-                    'width' => $collection->width(),
-                    'height' => $collection->height(),
-                ]);
-            });
+            return DB::transaction(fn() => $this->createMedia(
+                model: $model,
+                file: $file,
+                path: $path,
+                collection: $collection,
+                disk: $disk,
+                name: $name,
+                altText: $altText,
+                sort_order: $sort_order,
+            ));
         } catch (\Throwable $exception) {
             $this->fileService->delete($path, $disk);
 
@@ -86,8 +59,9 @@ class MediaService
         }
     }
 
-
-    // UPDATE MEDIA AND FILE
+    /**
+     * Store new media and remove selected existing media.
+     */
     public function update(
         Directory $directory,
         UploadedFile $file,
@@ -95,6 +69,7 @@ class MediaService
         Model $model,
         Disk $disk = Disk::PUBLIC,
         array $removedMediaIds = [],
+        int $sort_order = 0,
         ?string $name = null,
         ?string $altText = null,
     ): Media {
@@ -106,66 +81,117 @@ class MediaService
         );
 
         try {
-            return DB::transaction(function () use (
+            [$media, $removedFiles] = DB::transaction(function () use (
                 $model,
-                $path,
                 $file,
-                $disk,
+                $path,
                 $collection,
+                $disk,
                 $removedMediaIds,
                 $name,
+                $sort_order,
                 $altText,
             ) {
+                $removedFiles = [];
+
                 if (! empty($removedMediaIds)) {
-                    $media = $model->morphMany(Media::class, 'mediable')
+                    $removedMedia = $model->morphMany(Media::class, 'mediable')
                         ->whereIn('id', $removedMediaIds)
                         ->get();
 
-                    foreach ($media as $item) {
-                        $this->delete($item);
+                    foreach ($removedMedia as $item) {
+                        $removedFiles[] = [
+                            'path' => $item->path,
+                            'disk' => Disk::from($item->disk),
+                        ];
+
+                        $item->delete();
                     }
                 }
 
-                return $model->morphMany(Media::class, 'mediable')->create([
-                    'uuid' => Str::uuid(),
+                $media = $this->createMedia(
+                    model: $model,
+                    file: $file,
+                    path: $path,
+                    collection: $collection,
+                    disk: $disk,
+                    name: $name,
+                    altText: $altText,
+                    sort_order: $sort_order,
+                );
 
-                    'name' => $name,
-                    'file_name' => basename($path),
-                    'original_name' => $file->getClientOriginalName(),
-
-                    'mime_type' => FileSettings::IMAGE_MIME_TYPE,
-                    'extension' => FileSettings::IMAGE_FORMAT,
-                    'size' => Storage::disk($disk->value)->size($path),
-
-                    'original_mime_type' => $file->getMimeType(),
-                    'original_extension' => $file->getClientOriginalExtension(),
-                    'original_size' => $file->getSize(),
-
-                    'disk' => $disk->value,
-                    'path' => $path,
-
-                    'collection' => $collection->value,
-                    'alt_text' => $altText,
-                    'width' => $collection->width(),
-                    'height' => $collection->height(),
-                ]);
+                return [$media, $removedFiles];
             });
+
+            // Delete physical files only after DB commit.
+            foreach ($removedFiles as $removedFile) {
+                $this->fileService->delete(
+                    path: $removedFile['path'],
+                    disk: $removedFile['disk'],
+                );
+            }
+
+            return $media;
         } catch (\Throwable $exception) {
-            $this->fileService->delete($path, $disk);
+            // Clean up the newly uploaded file if DB operation fails.
+            if (! isset($media)) {
+                $this->fileService->delete($path, $disk);
+            }
 
             throw $exception;
         }
     }
 
-
-    // DELETE MEDIA AND FILE
+    /**
+     * Delete media and its physical file.
+     */
     public function delete(Media $media): void
     {
-        $disk = Disk::from($media->disk);
         $path = $media->path;
+        $disk = Disk::from($media->disk);
 
         DB::transaction(fn() => $media->delete());
 
         $this->fileService->delete($path, $disk);
+    }
+
+    /**
+     * Create a media database record.
+     */
+    private function createMedia(
+        Model $model,
+        UploadedFile $file,
+        string $path,
+        Collection $collection,
+        Disk $disk,
+        int $sort_order = 0,
+        ?string $name = null,
+        ?string $altText = null,
+
+    ): Media {
+        return $model->morphMany(Media::class, 'mediable')->create([
+            'uuid' => Str::uuid(),
+
+            'name' => $name,
+            'file_name' => basename($path),
+            'original_name' => $file->getClientOriginalName(),
+
+            'mime_type' => $collection->mimeType(),
+            'extension' => $collection->extension(),
+            'size' => Storage::disk($disk->value)->size($path),
+
+            'original_mime_type' => $file->getMimeType(),
+            'original_extension' => $file->getClientOriginalExtension(),
+            'original_size' => $file->getSize(),
+
+            'disk' => $disk->value,
+            'path' => $path,
+
+            'collection' => $collection->value,
+            'alt_text' => $altText,
+            'width' => $collection->width(),
+            'height' => $collection->height(),
+            'sort_order' => $sort_order,
+        ]);
     }
 }

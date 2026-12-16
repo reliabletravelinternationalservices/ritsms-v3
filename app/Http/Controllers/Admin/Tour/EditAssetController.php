@@ -39,9 +39,8 @@ class EditAssetController extends Controller
         ]);
     }
 
-    public function update(Tour $tour, Request $request, AssetService $service)
+    public function update(Tour $tour, TourAssetRequest $request, AssetService $service)
     {
-        dd($request->all());
         $service->update($tour, $request->validated());
         return redirect()->back();
     }

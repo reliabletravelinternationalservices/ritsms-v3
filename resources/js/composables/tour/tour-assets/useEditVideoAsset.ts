@@ -7,6 +7,8 @@ import { ref } from 'vue'
 export function useEditVideoAsset(videoAsset: MediaAsset | null = null) {
     const initialData = ref<ImageData | undefined>(undefined)
     const video = ref<ImageData | undefined>(initialize(videoAsset))
+    const removedVideoId = ref<number| undefined>(undefined);
+
 
     function initialize(asset: MediaAsset | null): ImageData | undefined {
         if (!asset) return undefined
@@ -49,6 +51,8 @@ export function useEditVideoAsset(videoAsset: MediaAsset | null = null) {
 
         if (video.value.type === AssetType.NEW) {
             URL.revokeObjectURL(video.value.url)
+        }else if (video.value.type === 'existing' && video.value.assetId){
+            removedVideoId.value = video.value.assetId
         }
 
         video.value = undefined
@@ -75,6 +79,7 @@ export function useEditVideoAsset(videoAsset: MediaAsset | null = null) {
 
     return {
         video,
+        removedVideoId,
         isDirtyVideo: isDirty,
         addFile,
         removeFile,

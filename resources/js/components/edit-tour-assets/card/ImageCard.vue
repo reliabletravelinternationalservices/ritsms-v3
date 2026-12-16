@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import AppImage from '@/components/AppImage.vue';
-import { GripVertical, Trash2 } from '@lucide/vue';
+import { GripVertical, Trash2, Plus, Check } from '@lucide/vue'
 import Button from '@/components/ui/button/Button.vue';
 import Input from '@/components/ui/input/Input.vue';
 import { ImageData } from '@/types/media';
 import { formatFileSize } from '@/lib/utils';
 
-defineProps<{ image: ImageData, index: number }>()
+defineProps<{ image: ImageData }>()
 
 const emit = defineEmits<{ remove: [key: string] }>()
-
 </script>
 
 <template>
@@ -21,14 +20,28 @@ const emit = defineEmits<{ remove: [key: string] }>()
             <!-- SORT ORDER -->
             <span
                 class="absolute left-2 top-2 flex size-6 items-center justify-center rounded-md bg-background/90 text-[10px] font-semibold shadow-sm">
-                {{ index + 1 }}
+                {{ image.sort_order + 1 }}
             </span>
+
 
             <!-- DRAG HANDLE -->
             <div
                 class="drag-handle absolute right-2 top-2 z-10 flex size-8 cursor-grab items-center justify-center rounded-md bg-black/50 text-white backdrop-blur-sm active:cursor-grabbing">
-                <GripVertical class="size-4 pointer-events-none" />
+                <GripVertical class="pointer-events-none size-4" />
             </div>
+
+            <!-- TYPE INDICATOR -->
+            <div class="absolute bottom-2 left-2  flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm"
+                :class="image.type === 'new'
+                    ? 'bg-blue-500/90 text-white'
+                    : 'bg-background/90 text-muted-foreground'">
+                <Plus v-if="image.type === 'new'" class="size-3" />
+                <Check v-else class="size-3" />
+
+                {{ image.type === 'new' ? 'New' : 'Existing' }}
+            </div>
+
+
 
             <!-- REMOVE -->
             <Button type="button" size="icon" variant="destructive" @click="emit('remove', image.key)"

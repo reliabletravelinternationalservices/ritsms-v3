@@ -6,6 +6,7 @@ export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
 
     const initialData = ref<ImageData[]>([])
     const images = ref<ImageData[]>(initialize(gallery))
+    const removedImagesIds = ref<number[]>([])
 
 
     function initialize(gallery: MediaAsset[] | null){
@@ -24,7 +25,9 @@ export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
     }
 
     function addImages(files: File[]) {
-        const uploaded = files.map((file) => ({
+        const lastOrder = images.value.at(-1)?.sort_order ?? -1
+
+        const uploaded = files.map((file, index) => ({
             key: `new-${generateClientId()}`,
             assetId: null,
             name: file.name,
@@ -32,7 +35,7 @@ export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
             file,
             type: AssetType.NEW,
             size: file.size,
-            sort_order: images.value.length,
+            sort_order: lastOrder + index + 1,
         }))
 
         images.value.push(...uploaded)
@@ -47,6 +50,8 @@ export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
 
         if (image.type === 'new') {
             URL.revokeObjectURL(image.url)
+        } else if (image.type === 'existing' && image.assetId) {
+            removedImagesIds.value.push(image.assetId)
         }
 
         updateSortOrder()
@@ -66,6 +71,7 @@ export function useEditGalleryAsset(gallery: MediaAsset[] | null = null) {
     
     return {
         images,
+        removedImagesIds,
         isDirtyImages: isDirty,
         addImages,
         removeImage,

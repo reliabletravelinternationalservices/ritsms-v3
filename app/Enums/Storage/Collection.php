@@ -4,39 +4,48 @@ declare(strict_types=1);
 
 namespace App\Enums\Storage;
 
+use App\Settings\FileSettings;
+
 enum Collection: string
 {
     case THUMBNAIL = 'thumbnail';
     case GALLERY = 'gallery';
-    case VIDEO = 'video';
+    case PROMOTIONAL_VIDEO = 'promotional_video';
 
-    /**
-     * Required image width in pixels.
-     */
-    public function width(): ?int
+    public function extension(): string
     {
         return match ($this) {
-            self::THUMBNAIL => 1200,
-            self::GALLERY => 1200,
-            self::VIDEO => null,
+            self::THUMBNAIL, self::GALLERY => 'webp',
+            self::PROMOTIONAL_VIDEO => 'mp4',
         };
     }
 
-    /**
-     * Required image height in pixels.
-     */
+    public function mimeType(): string
+    {
+        return match ($this) {
+            self::THUMBNAIL, self::GALLERY => 'image/webp',
+            self::PROMOTIONAL_VIDEO => 'video/mp4',
+        };
+    }
+
+
+    public function width(): ?int
+    {
+        return match ($this) {
+            self::THUMBNAIL, self::GALLERY => 1200,
+            self::PROMOTIONAL_VIDEO => null,
+        };
+    }
+
     public function height(): ?int
     {
         return match ($this) {
             self::THUMBNAIL => 675,
             self::GALLERY => 900,
-            self::VIDEO => null,
+            self::PROMOTIONAL_VIDEO => null,
         };
     }
 
-    /**
-     * Get required image dimensions.
-     */
     public function dimensions(): ?array
     {
         if (! $this->requiresDimensions()) {
@@ -49,30 +58,21 @@ enum Collection: string
         ];
     }
 
-    /**
-     * Determine whether this collection requires image dimensions.
-     */
     public function requiresDimensions(): bool
     {
         return $this->width() !== null && $this->height() !== null;
     }
 
-    /**
-     * Determine whether this collection stores images.
-     */
     public function isImage(): bool
     {
         return match ($this) {
             self::THUMBNAIL, self::GALLERY => true,
-            self::VIDEO => false,
+            self::PROMOTIONAL_VIDEO => false,
         };
     }
 
-    /**
-     * Determine whether this collection stores videos.
-     */
     public function isVideo(): bool
     {
-        return $this === self::VIDEO;
+        return $this === self::PROMOTIONAL_VIDEO;
     }
 }

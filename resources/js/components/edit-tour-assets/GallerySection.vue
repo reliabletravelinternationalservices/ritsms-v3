@@ -45,8 +45,8 @@ const emit = defineEmits<{
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 <VueDraggable v-model="images" item-key="key" :animation="200" ghost-class="opacity-40"
                     handle=".drag-handle" class="contents" @end="emit('sort')">
-                    <div v-for="(item, index) in images" :key="item.key" class="min-w-0">
-                        <ImageCard :image="item" :index="index" @remove="emit('remove', $event)" />
+                    <div v-for="item in images" :key="item.key" class="min-w-0">
+                        <ImageCard :image="item" @remove="emit('remove', $event)" />
                     </div>
                 </VueDraggable>
 

@@ -13,7 +13,7 @@ import FormField from '@/components/form/tour/FormField.vue'
 import GallerySection from '@/components/edit-tour-assets/GallerySection.vue'
 import FormBody from '@/components/form/tour/FormBody.vue'
 import { truncateText } from '@/lib/utils'
-import { ImageData, MediaAsset } from '@/types/media'
+import { AssetType, ImageData, MediaAsset } from '@/types/media'
 import { useEditGalleryAsset } from '@/composables/tour/tour-assets/useEditGalleryAsset'
 import { AssetSection, useEditAssetSection } from '@/composables/tour/tour-assets/useEditAssetSection'
 import VideoSection from '@/components/edit-tour-assets/VideoSection.vue'
@@ -59,6 +59,7 @@ const {
 const {
     images,
     isDirtyImages,
+    removedImagesIds,
     addImages,
     removeImage,
     updateSortOrder,
@@ -67,30 +68,61 @@ const {
 const {
     video,
     isDirtyVideo,
+    removedVideoId,
     addFile,
     removeFile,
 } = useEditVideoAsset(props.videoAsset)
 
+type RequestFile = {
+    assetId: number | null
+    name: string
+    file: File | null
+    type: AssetType
+    sort_order: number
+}
+
 type FormData = {
-    images: ImageData[] | null
-    video: ImageData | undefined
+    images: RequestFile[] | null
+    video: RequestFile | null
+    removeAssetIds: number[]
 }
 
 const form = useForm<FormData>({
-    images: [],
-    video: undefined,
+    images: null,
+    video: null,
+    removeAssetIds: [],
 })
 
-
-
 function saveAssetChanges() {
-    form.images = images.value.length > 0 ? [...images.value] : null
-    form.video = video.value
+    form.images = images.value?.length
+        ? images.value.map(processFile)
+        : null
 
-    form.post(route('admin.tours.assets.edit.update', { tour: props.tour.id }), {
+    form.video = video.value
+        ? processFile(video.value)
+        : null
+
+    form.removeAssetIds = [
+        ...removedImagesIds.value,
+        ...(removedVideoId.value ? [removedVideoId.value] : []),
+    ]
+
+    form.post(route('admin.tours.assets.edit.update', {
+        tour: props.tour.id,
+    }), {
         forceFormData: true,
         preserveScroll: true,
     })
+}
+
+function processFile(file: ImageData): RequestFile {
+    return {
+        assetId: file.assetId,
+        name: file.name,
+        file: file.file ?? null,
+        type: file.type,
+        sort_order: file.sort_order
+    }
 }
 
 const isDirty = computed(() => isDirtyImages && isDirtyVideo)
@@ -103,16 +135,17 @@ const isDirty = computed(() => isDirtyImages && isDirtyVideo)
 
         <FormMain>
             <FormHeader>
-                <SaveButton :disabled="!isDirty" @create="saveAssetChanges" />
+                <SaveButton :disabled="!isDirty || form.processing" @create="saveAssetChanges" />
             </FormHeader>
 
             <FormBody>
                 <FormNav class="p-2">
-                    <NavButton label="Image Gallery" :active="isActive(AssetSection.GALLERY)" :loading="false"
-                        :error="false" @click="setSection(AssetSection.GALLERY)" />
+                    <NavButton label="Image Gallery" :active="isActive(AssetSection.GALLERY)" :loading="form.processing"
+                        :error="!!form.errors.images" @click="setSection(AssetSection.GALLERY)" />
 
-                    <NavButton label="Promotional Video" :active="isActive(AssetSection.VIDEO)" :loading="false"
-                        :error="false" @click="setSection(AssetSection.VIDEO)" />
+                    <NavButton label="Promotional Video" :active="isActive(AssetSection.VIDEO)"
+                        :loading="form.processing" :error="!!form.errors.video"
+                        @click="setSection(AssetSection.VIDEO)" />
                 </FormNav>
 
                 <FormField>

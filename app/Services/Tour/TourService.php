@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
 class TourService
 {
     public function __construct(protected readonly MediaService $mediaService) {}
+
+    // CREATE TOUR
     public function createTour(array $data): Tour
     {
         $data = OverviewData::from($data);
@@ -44,6 +46,9 @@ class TourService
         return $tour->load('thumbnail');
     }
 
+
+
+    // UPDATE TOUR
     public function updateTour(Tour $tour, array $data): Tour
     {
         $data = OverviewData::from($data);
@@ -70,6 +75,9 @@ class TourService
         return $tour->load('thumbnail');
     }
 
+
+
+    // GET TOURS
     public function getTours(array $filters = [])
     {
         $filters = FilterData::from($filters);
@@ -112,11 +120,6 @@ class TourService
             ->withQueryString();
     }
 
-
-    /*
-    |------------------------------------------------------------------------------------------
-    | DELETE & RESTORE TOUR
-    |------------------------------------------------------------------------------------------
 
     /*
     |--------------------------------------------------------------------------------------

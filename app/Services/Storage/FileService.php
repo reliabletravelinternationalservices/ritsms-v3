@@ -7,143 +7,82 @@ namespace App\Services\Storage;
 use App\Enums\Storage\Collection;
 use App\Enums\Storage\Disk;
 use App\Settings\FileSettings;
-use App\Settings\MediaSettings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
-use Intervention\Image\Interfaces\ImageInterface;
+use Symfony\Component\Process\Process;
 use RuntimeException;
 
 class FileService
 {
-    /**
-     * Store an uploaded file.
-     */
     public function store(
         UploadedFile $file,
         string $directory,
         Collection $collection,
         Disk $disk,
     ): string {
-        $filename = $this->generateFilename();
-
         $path = $this->generatePath(
             directory: $directory,
             collection: $collection,
-            filename: $filename,
+            filename: $this->generateFilename($collection),
         );
 
-        $image = $this->processImage($file, $collection);
+        $tempPath = null;
 
-        $encoded = $this->encodeImage($image);
+        try {
+            if ($collection->isImage()) {
+                $contents = $this->processImage($file, $collection);
 
-        $this->storeFile($encoded, $path, $disk);
+                $this->storeContents($contents, $path, $disk);
+            } elseif ($collection->isVideo()) {
+                $tempPath = $this->processVideo($file);
 
-        return $path;
-    }
-
-    /**
-     * Replace an existing file.
-     *
-     * Stores the new file first, then deletes the existing one.
-     */
-    public function update(
-        ?UploadedFile $file,
-        ?string $existingPath,
-        string $directory,
-        Collection $collection,
-        Disk $disk,
-        bool $removeExisting = false,
-    ): ?string {
-        // No new upload.
-        if (!$file) {
-            if ($removeExisting && $existingPath) {
-                $this->delete($existingPath, $disk);
-
-                return null;
+                $this->storeStream($tempPath, $path, $disk);
+            } else {
+                throw new RuntimeException('Unsupported file collection.');
             }
 
-            return $existingPath;
+            return $path;
+        } finally {
+            if ($tempPath && file_exists($tempPath)) {
+                unlink($tempPath);
+            }
         }
-
-        // Store new file first.
-        $newPath = $this->store(
-            file: $file,
-            directory: $directory,
-            collection: $collection,
-            disk: $disk,
-        );
-
-        // Delete previous file after successful upload.
-        if ($existingPath && $existingPath !== $newPath) {
-            $this->delete($existingPath, $disk);
-        }
-
-        return $newPath;
     }
 
-    /**
-     * Delete a stored file.
-     */
-    public function delete(
-        string $path,
-        Disk $disk,
-    ): bool {
+
+
+    public function delete(string $path, Disk $disk): bool
+    {
         $storage = Storage::disk($disk->value);
 
-        if (!$storage->exists($path)) {
+        if (! $storage->exists($path)) {
             return true;
         }
 
-        if (!$storage->delete($path)) {
-            throw new RuntimeException(
-                "Unable to delete file: {$path}"
-            );
+        if (! $storage->delete($path)) {
+            throw new RuntimeException("Unable to delete file: {$path}");
         }
 
         return true;
     }
 
-    /**
-     * Check if a stored file exists.
-     */
-    public function exists(
-        string $path,
-        Disk $disk,
-    ): bool {
+    public function exists(string $path, Disk $disk): bool
+    {
         return Storage::disk($disk->value)->exists($path);
     }
 
-    /**
-     * Generate a unique filename.
-     */
-    private function generateFilename(): string
-    {
-        return Str::uuid() . '.' . FileSettings::imageExtension();
-    }
+    // ---------------------------------------------------------
+    // Processing
+    // ---------------------------------------------------------
 
-    /**
-     * Generate storage path.
-     */
-    private function generatePath(
-        string $directory,
-        Collection $collection,
-        string $filename,
-    ): string {
-        return trim($directory, '/')
-            . "/{$collection->value}/{$filename}";
-    }
-
-    /**
-     * Process uploaded image.
-     */
     private function processImage(
         UploadedFile $file,
         Collection $collection,
-    ): ImageInterface {
+    ): string {
         $manager = ImageManager::usingDriver(Driver::class);
 
         $image = $manager->decodeSplFileInfo($file);
@@ -157,37 +96,108 @@ class FileService
             );
         }
 
-        return $image;
-    }
-
-    /**
-     * Encode image to WebP.
-     */
-    private function encodeImage(ImageInterface $image)
-    {
-        return $image->encodeUsingFormat(
+        return (string) $image->encodeUsingFormat(
             Format::WEBP,
             quality: FileSettings::QUALITY,
         );
     }
 
-    /**
-     * Store encoded file.
-     */
-    private function storeFile(
-        mixed $encoded,
+    private function processVideo(UploadedFile $file): string
+    {
+        $tempPath = tempnam(sys_get_temp_dir(), 'video_') . '.mp4';
+
+        try {
+            $process = new Process([
+                'ffmpeg',
+                '-y',
+                '-i',
+                $file->getRealPath(),
+                '-map',
+                '0:v:0',
+                '-map',
+                '0:a?',
+                '-c:v',
+                'libx264',
+                '-preset',
+                'medium',
+                '-crf',
+                '23',
+                '-pix_fmt',
+                'yuv420p',
+                '-c:a',
+                'aac',
+                '-b:a',
+                '128k',
+                '-movflags',
+                '+faststart',
+                $tempPath,
+            ]);
+
+            $process->setTimeout(3600);
+            $process->mustRun();
+
+            return $tempPath;
+        } catch (\Throwable $e) {
+            if (file_exists($tempPath)) {
+                unlink($tempPath);
+            }
+
+            throw $e;
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Storage
+    // ---------------------------------------------------------
+
+    private function storeContents(
+        string $contents,
         string $path,
         Disk $disk,
     ): void {
-        $stored = Storage::disk($disk->value)->put(
-            $path,
-            (string) $encoded,
-        );
+        $stored = Storage::disk($disk->value)->put($path, $contents);
 
-        if (!$stored) {
-            throw new RuntimeException(
-                "Unable to store file: {$path}"
-            );
+        if (! $stored) {
+            throw new RuntimeException("Unable to store file: {$path}");
         }
+    }
+
+    private function storeStream(
+        string $tempPath,
+        string $path,
+        Disk $disk,
+    ): void {
+        $stream = fopen($tempPath, 'rb');
+
+        if ($stream === false) {
+            throw new RuntimeException('Unable to read processed video.');
+        }
+
+        try {
+            $stored = Storage::disk($disk->value)->put($path, $stream);
+        } finally {
+            fclose($stream);
+        }
+
+        if (! $stored) {
+            throw new RuntimeException("Unable to store video: {$path}");
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------
+
+    private function generateFilename(Collection $collection): string
+    {
+        return Str::uuid() . '.' . $collection->extension();
+    }
+
+    private function generatePath(
+        string $directory,
+        Collection $collection,
+        string $filename,
+    ): string {
+        return trim($directory, '/') . "/{$collection->value}/{$filename}";
     }
 }
