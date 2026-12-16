@@ -37,6 +37,16 @@ final class MediaSettings
     public const MAX_UPLOAD_SIZE = 10240;
 
     /**
+     * Maximum promotional video duration in seconds.
+     */
+    public const MAX_VIDEO_DURATION = 60;
+
+    /**
+     * Maximum promotional video upload size in kilobytes.
+     */
+    public const MAX_VIDEO_UPLOAD_SIZE = 102400;
+
+    /**
      * Get the generated file extension.
      */
     public static function extension(): string

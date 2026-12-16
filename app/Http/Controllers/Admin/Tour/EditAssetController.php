@@ -3,13 +3,45 @@
 namespace App\Http\Controllers\Admin\Tour;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tour\TourAssetRequest;
+use App\Models\Tour;
+use App\Services\Tour\AssetService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class EditAssetController extends Controller
 {
-    public function index()
+    public function index(Tour $tour)
     {
-        return Inertia::render('admin/tour/EditAsset');
+        $tour->load(['images', 'video']);
+
+        return Inertia::render('admin/tour/EditAsset', [
+            'tour' => [
+                'id' => $tour->id,
+                'name' => $tour->name,
+            ],
+            'images' => $tour->images->map(fn($image) => $image->only([
+                'id',
+                'name',
+                'url',
+                'mime_type',
+                'size',
+                'sort_order'
+            ])),
+            'video' => $tour->video?->only([
+                'id',
+                'name',
+                'url',
+                'mime_type',
+                'size',
+                'sort_order'
+            ]),
+        ]);
+    }
+
+    public function update(Tour $tour, TourAssetRequest $request, AssetService $service)
+    {
+        $service->update($tour, $request->validated());
+        return redirect()->back();
     }
 }

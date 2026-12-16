@@ -7,6 +7,8 @@ namespace App\Enums\Storage;
 enum Collection: string
 {
     case THUMBNAIL = 'thumbnail';
+    case GALLERY = 'gallery';
+    case VIDEO = 'video';
 
     /**
      * Required image width in pixels.
@@ -15,6 +17,8 @@ enum Collection: string
     {
         return match ($this) {
             self::THUMBNAIL => 1200,
+            self::GALLERY => 1200,
+            self::VIDEO => null,
         };
     }
 
@@ -25,6 +29,8 @@ enum Collection: string
     {
         return match ($this) {
             self::THUMBNAIL => 675,
+            self::GALLERY => 900,
+            self::VIDEO => null,
         };
     }
 
@@ -49,5 +55,24 @@ enum Collection: string
     public function requiresDimensions(): bool
     {
         return $this->width() !== null && $this->height() !== null;
+    }
+
+    /**
+     * Determine whether this collection stores images.
+     */
+    public function isImage(): bool
+    {
+        return match ($this) {
+            self::THUMBNAIL, self::GALLERY => true,
+            self::VIDEO => false,
+        };
+    }
+
+    /**
+     * Determine whether this collection stores videos.
+     */
+    public function isVideo(): bool
+    {
+        return $this === self::VIDEO;
     }
 }

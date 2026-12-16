@@ -171,17 +171,24 @@ class Tour extends Model
             ->where('collection', Collection::THUMBNAIL->value);
     }
 
+    // Multiple gallery images
+    public function images(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable')
+            ->where('collection', Collection::GALLERY->value)
+            ->orderBy('sort_order');
+    }
+
+    // Single promotional video
+    public function video(): MorphOne
+    {
+        return $this->morphOne(Media::class, 'mediable')
+            ->where('collection', Collection::VIDEO->value);
+    }
+
     public function badges(): MorphToMany
     {
         return $this->morphToMany(Badge::class, 'badgeable')
             ->withTimestamps();
-    }
-
-
-
-    public function images(): MorphMany
-    {
-        return $this->morphMany(Media::class, 'mediable')
-            ->orderBy('sort_order');
     }
 }

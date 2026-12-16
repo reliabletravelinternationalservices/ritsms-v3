@@ -336,7 +336,7 @@ const badgeColor = (color: string) => {
             <!-- 02. MEDIA ASSETS -->
             <!-- ====================================== -->
 
-            <TourMediaAssetSection v-else-if="activeSection === 'assets'" />
+            <TourMediaAssetSection v-else-if="activeSection === 'assets'" :tour-id="tour.id" />
 
             <!-- ====================================== -->
             <!-- 03. ITINERARY -->

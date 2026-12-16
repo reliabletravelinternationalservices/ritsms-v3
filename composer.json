@@ -17,6 +17,7 @@
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "3.25.1",
+        "php-ffmpeg/php-ffmpeg": "^1.5",
         "predis/predis": "^3.5",
         "spatie/laravel-sitemap": "7.4",
         "tightenco/ziggy": "^2.4"

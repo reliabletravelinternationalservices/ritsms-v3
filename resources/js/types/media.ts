@@ -26,3 +26,26 @@ export interface UploadedImage {
   isPrimary: boolean
   isExistingMedia: boolean
 }
+
+
+
+export interface MediaAsset {
+    id: number
+    name: string
+    url: string
+    mime_type: string
+    size: number
+    sort_order: number
+}
+
+
+type ImageType = 'new' | 'existing'
+export interface ImageData {
+    key: string
+    name: string
+    url: string
+    file?: File
+    type: ImageType
+    size: number
+    sort_order: number
+}

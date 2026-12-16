@@ -185,7 +185,7 @@ Route::domain(config('domain.admin'))->group(function () {
                     Route::prefix('{tour}/assets')->group(function () {
                         Route::controller(EditAssetController::class)->group(function () {
                             Route::get('/edit', 'index')->name('assets.edit.index');
-                            Route::put('/update', 'update')->name('assets.edit.update');
+                            Route::post('/update', 'update')->name('assets.edit.update');
                         });
                     });
                 });

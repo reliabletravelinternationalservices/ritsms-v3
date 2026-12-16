@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { router } from '@inertiajs/vue3'
 import AppImage from '@/components/AppImage.vue'
 
 import {
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/card'
 
 
+const props = defineProps<{ tourId: number }>()
 // --------------------------------------------------
 // DUMMY MEDIA ASSETS
 // --------------------------------------------------
@@ -77,7 +79,8 @@ const videoTour = ref({
                 </div>
             </CardTitle>
 
-            <Button variant="outline" size="sm" class="gap-2">
+            <Button variant="outline" size="sm" class="gap-2"
+                @click="router.visit(route('admin.tours.assets.edit.index', { tour: tourId }))">
                 <Pencil class="size-4" />
                 Edit Assets
             </Button>
