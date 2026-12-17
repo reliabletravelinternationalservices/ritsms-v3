@@ -32,7 +32,7 @@ enum Collection: string
     public function width(): ?int
     {
         return match ($this) {
-            self::THUMBNAIL, self::GALLERY => 1200,
+            self::THUMBNAIL, self::GALLERY  => 1200,
             self::PROMOTIONAL_VIDEO => null,
         };
     }
@@ -66,7 +66,7 @@ enum Collection: string
     public function isImage(): bool
     {
         return match ($this) {
-            self::THUMBNAIL, self::GALLERY => true,
+            self::THUMBNAIL, self::GALLERY  => true,
             self::PROMOTIONAL_VIDEO => false,
         };
     }

@@ -40,6 +40,7 @@ use App\Http\Controllers\Admin\Quotation\ViewQuotationController;
 use App\Http\Controllers\Admin\Tour\CreateTourController;
 use App\Http\Controllers\Admin\Tour\DeleteTourController;
 use App\Http\Controllers\Admin\Tour\EditAssetController;
+use App\Http\Controllers\Admin\Tour\EditHotelAccommodationController;
 use App\Http\Controllers\Admin\Tour\EditItineraryController;
 use App\Http\Controllers\Admin\Tour\EditTourController;
 use App\Http\Controllers\Admin\Tour\TourManagementController;
@@ -186,6 +187,13 @@ Route::domain(config('domain.admin'))->group(function () {
                         Route::controller(EditAssetController::class)->group(function () {
                             Route::get('/edit', 'index')->name('assets.edit.index');
                             Route::post('/update', 'update')->name('assets.edit.update');
+                        });
+                    });
+
+                    Route::prefix('{tour}/hotels')->group(function () {
+                        Route::controller(EditHotelAccommodationController::class)->group(function () {
+                            Route::get('/edit', 'index')->name('hotels.edit.index');
+                            Route::post('/update', 'update')->name('hotels.edit.update');
                         });
                     });
                 });

@@ -1,4 +1,5 @@
 import { Country } from "./country-v2";
+import { Hotel } from "./hotel";
 import { MediaAsset } from "./media";
 import { Media } from "./media-v2";
 
@@ -84,13 +85,6 @@ export interface Route {
     updated_at?: string | null;
 }
 
-export interface Hotel {
-    id: number;
-    tour_id: number;
-    name:  string;
-    rate: number;
-    link?: string | null
-}
 
 export interface Departure {
     id: number;
@@ -200,6 +194,8 @@ export interface TourViewData {
 
     // relationship
     itinerary: TourViewItinerary[]  | null;
+
+    hotel: Hotel | null;
 
     galleryAsset: MediaAsset[] | null;
 

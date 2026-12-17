@@ -138,8 +138,7 @@ function saveAssetChanges() {
                 toast.success('Asset updated successfully')
             },
 
-            onError: (errors) => {
-                console.error(errors)
+            onError: () => {
                 toast.error("Failed to update")
             },
 

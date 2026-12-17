@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import AppLayout from '@/layouts/AppLayout.vue'
-import AppImage from '@/components/AppImage.vue'
 
 import type { BreadcrumbItem } from '@/types'
 import type { TourViewData } from '@/types/tour'
@@ -15,7 +14,6 @@ import {
     Globe,
     Pencil,
     CalendarDays,
-    Hotel,
     MapPinned,
     Tags,
     EyeOff,
@@ -41,6 +39,7 @@ import TourPreviewSection from '@/components/tour-view/TourPreviewSection.vue'
 import TourInformationSection from '@/components/tour-view/TourInformationSection.vue'
 import TourMediaAssetSection from '@/components/tour-view/TourMediaAssetSection.vue'
 import TourItinerarySection from '@/components/tour-view/TourItinerarySection.vue'
+import TourHotelAccommodationSection from '@/components/tour-view/TourHotelAccommodationSection.vue'
 
 interface Props {
     tour: TourViewData
@@ -85,7 +84,6 @@ const {
 
 const {
     sections,
-    currentSection,
     activeSection,
 } = useTourViewSection()
 
@@ -109,36 +107,6 @@ const formatDate = (date: string | null | undefined) => {
 }
 
 
-// --------------------------------------------------
-// DUMMY HOTELS
-// --------------------------------------------------
-
-const hotelContent = ref(`
-    <h2>Accommodation Information</h2>
-    <p>Enjoy a relaxing stay at our selected beachfront accommodation.</p>
-    <ul>
-        <li>Comfortable air-conditioned rooms</li>
-        <li>Daily breakfast</li>
-        <li>Swimming pool access</li>
-        <li>Free Wi-Fi</li>
-        <li>Convenient beach access</li>
-    </ul>
-    <p><strong>Note:</strong> Hotel accommodation is subject to availability and confirmation.</p>
-`)
-
-const hotels = ref([
-    {
-        id: 1,
-        name: 'Henann Resort',
-        location: 'Station 2, Boracay Island',
-        category: '4-Star Resort',
-        images: [
-            'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900',
-            'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900',
-            'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=900',
-        ],
-    },
-])
 
 // --------------------------------------------------
 // DUMMY DEPARTURES
@@ -331,61 +299,8 @@ const badgeColor = (color: string) => {
             <!-- ====================================== -->
             <!-- 04. HOTELS -->
             <!-- ====================================== -->
-
-            <Card v-else-if="activeSection === 'hotels'" class="overflow-hidden border-border/70 shadow-sm">
-                <CardHeader class="flex flex-row items-center justify-between border-b">
-                    <CardTitle class="flex items-center gap-3 text-base">
-                        <span
-                            class="flex size-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
-                            <Hotel class="size-5" />
-                        </span>
-                        <div>
-                            <p>Hotels & Accommodations</p>
-                            <p class="text-xs font-normal text-muted-foreground">
-                                Hotel descriptions and optional photos.
-                            </p>
-                        </div>
-                    </CardTitle>
-
-                    <Button variant="outline" size="sm" class="gap-2">
-                        <Pencil class="size-4" />
-                        Edit Hotels
-                    </Button>
-                </CardHeader>
-
-                <CardContent class="space-y-5 p-4 md:p-6">
-                    <div v-if="hotelContent" class="prose prose-sm max-w-none dark:prose-invert"
-                        v-html="hotelContent" />
-
-                    <div v-for="hotel in hotels" :key="hotel.id" class="space-y-3 border-t pt-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="font-semibold">{{ hotel.name }}</h3>
-                                <p class="text-xs text-muted-foreground">
-                                    {{ hotel.location }}
-                                </p>
-                            </div>
-
-                            <span
-                                class="rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                {{ hotel.category }}
-                            </span>
-                        </div>
-
-                        <div v-if="hotel.images.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            <div v-for="(image, index) in hotel.images" :key="index"
-                                class="aspect-[4/3] overflow-hidden rounded-xl bg-muted">
-                                <AppImage :src="image" :alt="`${hotel.name} image ${index + 1}`"
-                                    class="size-full object-cover" />
-                            </div>
-                        </div>
-
-                        <p v-else class="text-xs italic text-muted-foreground">
-                            No hotel images available.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+            <TourHotelAccommodationSection v-else-if="activeSection === 'hotels'" :tour-id="tour.id"
+                :hotel="tour.hotel" />
 
             <!-- ====================================== -->
             <!-- 05. SCHEDULES -->

@@ -50,7 +50,7 @@ class ViewTourController extends Controller
                     'mime_type',
                     'size',
                     'sort_order'
-                ])),
+                ])) ?? null,
                 'videoAsset' => $tour->video?->only([
                     'id',
                     'name',
@@ -58,15 +58,31 @@ class ViewTourController extends Controller
                     'mime_type',
                     'size',
                     'sort_order'
-                ]),
-                'itinerary' => $tour->itinerary
-                    ->map(fn($day) => $day->only([
+                ]) ?? null,
+                'itinerary' => $tour->itinerary ? [
+                    ...$tour->itinerary
+                        ->map(fn($day) => $day->only([
+                            'id',
+                            'day_no',
+                            'title',
+                            'activities',
+                        ]))
+                        ->values(),
+                ] : null,
+
+                'hotel' => $tour->hotel ? [
+                    'body' => $tour->hotel->body,
+
+                    'gallery' => $tour->hotel->images->map(fn($image) => $image->only([
                         'id',
-                        'day_no',
-                        'title',
-                        'activities',
-                    ]))
-                    ->values(),
+                        'name',
+                        'url',
+                        'mime_type',
+                        'size',
+                        'sort_order',
+                    ]))->values(),
+                ] : null,
+
                 'status' => Status::fromTour(
                     $tour->state,
                     $tour->visibility
