@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3'
+import { Head, router } from '@inertiajs/vue3'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import type { BreadcrumbItem } from '@/types'
@@ -18,7 +18,8 @@ import { useEditGalleryAsset } from '@/composables/tour/tour-assets/useEditGalle
 import { AssetSection, useEditAssetSection } from '@/composables/tour/tour-assets/useEditAssetSection'
 import VideoSection from '@/components/edit-tour-assets/VideoSection.vue'
 import { useEditVideoAsset } from '@/composables/tour/tour-assets/useEditVideoAsset'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { toast } from 'vue-sonner'
 
 interface Props {
     tour: {
@@ -73,6 +74,21 @@ const {
     removeFile,
 } = useEditVideoAsset(props.videoAsset)
 
+
+function processFile(file: ImageData): RequestFile {
+    return {
+        assetId: file.assetId,
+        name: file.name,
+        file: file.file ?? null,
+        type: file.type,
+        sort_order: file.sort_order
+    }
+}
+
+const isDirty = computed(() => isDirtyImages && isDirtyVideo)
+
+
+
 type RequestFile = {
     assetId: number | null
     name: string
@@ -87,45 +103,52 @@ type FormData = {
     removeAssetIds: number[]
 }
 
-const form = useForm<FormData>({
-    images: null,
-    video: null,
-    removeAssetIds: [],
-})
+const loading = ref(false)
 
 function saveAssetChanges() {
-    form.images = images.value?.length
-        ? images.value.map(processFile)
-        : null
+    const data: FormData = {
+        images: images.value?.length
+            ? images.value.map(processFile)
+            : null,
 
-    form.video = video.value
-        ? processFile(video.value)
-        : null
+        video: video.value
+            ? processFile(video.value)
+            : null,
 
-    form.removeAssetIds = [
-        ...removedImagesIds.value,
-        ...(removedVideoId.value ? [removedVideoId.value] : []),
-    ]
-
-    form.post(route('admin.tours.assets.edit.update', {
-        tour: props.tour.id,
-    }), {
-        forceFormData: true,
-        preserveScroll: true,
-    })
-}
-
-function processFile(file: ImageData): RequestFile {
-    return {
-        assetId: file.assetId,
-        name: file.name,
-        file: file.file ?? null,
-        type: file.type,
-        sort_order: file.sort_order
+        removeAssetIds: [
+            ...removedImagesIds.value,
+            ...(removedVideoId.value ? [removedVideoId.value] : []),
+        ],
     }
-}
 
-const isDirty = computed(() => isDirtyImages && isDirtyVideo)
+    router.post(
+        route('admin.tours.assets.edit.update', {
+            tour: props.tour.id,
+        }),
+        data,
+        {
+            forceFormData: true,
+            preserveScroll: true,
+
+            onStart: () => {
+                loading.value = true
+            },
+
+            onSuccess: () => {
+                toast.success('Asset updated successfully')
+            },
+
+            onError: (errors) => {
+                console.error(errors)
+                toast.error("Failed to update")
+            },
+
+            onFinish: () => {
+                loading.value = false
+            },
+        },
+    )
+}
 </script>
 
 <template>
@@ -135,16 +158,15 @@ const isDirty = computed(() => isDirtyImages && isDirtyVideo)
 
         <FormMain>
             <FormHeader>
-                <SaveButton :disabled="!isDirty || form.processing" @create="saveAssetChanges" />
+                <SaveButton :disabled="!isDirty || loading" @create="saveAssetChanges" />
             </FormHeader>
 
             <FormBody>
                 <FormNav class="p-2">
-                    <NavButton label="Image Gallery" :active="isActive(AssetSection.GALLERY)" :loading="form.processing"
-                        :error="!!form.errors.images" @click="setSection(AssetSection.GALLERY)" />
+                    <NavButton label="Image Gallery" :active="isActive(AssetSection.GALLERY)" :loading="loading"
+                        @click="setSection(AssetSection.GALLERY)" />
 
-                    <NavButton label="Promotional Video" :active="isActive(AssetSection.VIDEO)"
-                        :loading="form.processing" :error="!!form.errors.video"
+                    <NavButton label="Promotional Video" :active="isActive(AssetSection.VIDEO)" :loading="loading"
                         @click="setSection(AssetSection.VIDEO)" />
                 </FormNav>
 

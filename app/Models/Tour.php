@@ -163,29 +163,35 @@ class Tour extends Model
 
 
 
-    // MORPHS
+    // MEDIA MORPH
+    public function media(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable');
+    }
 
     public function thumbnail(): MorphOne
     {
-        return $this->morphOne(Media::class, 'mediable')
+        return $this->media()
+            ->one()
             ->where('collection', Collection::THUMBNAIL->value);
     }
 
-    // Multiple gallery images
     public function images(): MorphMany
     {
-        return $this->morphMany(Media::class, 'mediable')
+        return $this->media()
             ->where('collection', Collection::GALLERY->value)
             ->orderBy('sort_order');
     }
 
-    // Single promotional video
     public function video(): MorphOne
     {
-        return $this->morphOne(Media::class, 'mediable')
+        return $this->media()
+            ->one()
             ->where('collection', Collection::PROMOTIONAL_VIDEO->value);
     }
 
+
+    // BADGE MORPH
     public function badges(): MorphToMany
     {
         return $this->morphToMany(Badge::class, 'badgeable')

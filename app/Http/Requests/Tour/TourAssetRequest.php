@@ -30,36 +30,37 @@ class TourAssetRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+
+
     public function rules(): array
     {
         return [
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['required', 'array'],
-            'images.*.assetId' => ['nullable', 'uuid'],
+            'images.*.assetId' => ['nullable', 'integer', 'min:1'],
             'images.*.name' => ['required', 'string', 'max:255'],
             'images.*.type' => ['required', 'in:new,existing'],
             'images.*.sort_order' => ['required', 'integer', 'min:0'],
             'images.*.file' => [
-                'required_if:images.*.type,new',
                 'nullable',
+                'required_if:images.*.type,new',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:10240',
             ],
 
             'video' => ['nullable', 'array'],
-            'video.assetId' => ['nullable', 'uuid'],
+            'video.assetId' => ['nullable', 'integer', 'min:1'],
             'video.name' => ['required_with:video', 'string', 'max:255'],
             'video.type' => ['required_with:video', 'in:new,existing'],
             'video.sort_order' => ['required_with:video', 'integer', 'min:0'],
             'video.file' => [
-                'required_if:video.type,new',
                 'nullable',
+                'required_if:video.type,new',
                 'file',
                 'mimes:mp4,mov,webm',
                 'max:102400',
             ],
-
 
             'removeAssetIds' => ['nullable', 'array', 'max:20'],
             'removeAssetIds.*' => ['required', 'integer', 'min:1', 'distinct'],

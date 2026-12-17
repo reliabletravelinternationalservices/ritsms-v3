@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import AppImage from '@/components/AppImage.vue'
 
@@ -7,8 +6,9 @@ import {
     Pencil,
     Image as ImageIcon,
     Video,
-    Play,
     Camera,
+    Images,
+    Film,
 } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
@@ -20,48 +20,18 @@ import {
     CardTitle,
 } from '@/components/ui/card'
 
+import { MediaAsset } from '@/types/media'
+import { formatFileSize } from '@/lib/utils'
 
-const props = defineProps<{ tourId: number }>()
-// --------------------------------------------------
-// DUMMY MEDIA ASSETS
-// --------------------------------------------------
 
-const mediaAssets = ref([
-    {
-        id: 1,
-        name: 'Boracay White Beach',
-        url: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=900',
-        featured: true,
-    },
-    {
-        id: 2,
-        name: 'Island View',
-        url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900',
-        featured: false,
-    },
-    {
-        id: 3,
-        name: 'Beach Resort',
-        url: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900',
-        featured: false,
-    },
-    {
-        id: 4,
-        name: 'Island Activities',
-        url: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=900',
-        featured: false,
-    },
-])
+defineProps<{
+    tourId: number
+    gallery: MediaAsset[] | null
+    video: MediaAsset | null
+}>()
 
-const videoTour = ref({
-    title: 'Discover the Beauty of Boracay',
-    thumbnail: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=1200',
-    url: 'https://www.youtube.com/watch?v=ScMzIvxBSi4',
-    duration: '02:45',
-})
 
 </script>
-
 
 <template>
     <Card class="overflow-hidden border-border/70 shadow-sm">
@@ -71,6 +41,7 @@ const videoTour = ref({
                     class="flex size-10 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-400">
                     <ImageIcon class="size-5" />
                 </span>
+
                 <div>
                     <p>Media Assets</p>
                     <p class="text-xs font-normal text-muted-foreground">
@@ -87,64 +58,88 @@ const videoTour = ref({
         </CardHeader>
 
         <CardContent class="space-y-5 p-4 md:p-6">
+            <!-- IMAGE GALLERY -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2 text-sm font-semibold">
                     <Camera class="size-4" />
                     Image Gallery
                 </div>
+
                 <span class="text-xs text-muted-foreground">
-                    {{ mediaAssets.length }} images
+                    {{ gallery?.length ?? 0 }} images
                 </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                <div v-for="asset in mediaAssets" :key="asset.id" class="overflow-hidden rounded-xl border bg-muted">
+            <div v-if="gallery?.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <div v-for="asset in gallery" :key="asset.id" class="overflow-hidden rounded-xl border bg-muted">
                     <div class="aspect-[4/3]">
                         <AppImage :src="asset.url" :alt="asset.name" class="size-full object-cover" />
                     </div>
+
                     <div class="p-2.5">
                         <p class="truncate text-xs font-medium">
                             {{ asset.name }}
                         </p>
-                        <span v-if="asset.featured" class="mt-1 inline-block text-[10px] font-semibold text-amber-600">
-                            FEATURED
+
+                        <span class="mt-1 inline-block text-[10px] font-semibold text-muted-foreground">
+                            {{ formatFileSize(asset.size) }}
                         </span>
                     </div>
                 </div>
             </div>
 
+            <!-- EMPTY GALLERY -->
+            <div v-else
+                class="flex flex-col items-center justify-center rounded-xl border border-dashed bg-muted/30 px-4 py-10 text-center">
+                <span class="mb-3 flex size-12 items-center justify-center rounded-full bg-muted">
+                    <Images class="size-6 text-muted-foreground" />
+                </span>
+
+                <p class="text-sm font-medium">No gallery images</p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    Add images to showcase this tour package.
+                </p>
+            </div>
+
+            <!-- VIDEO -->
             <div class="border-t pt-5">
                 <div class="mb-3 flex items-center gap-2 text-sm font-semibold">
                     <Video class="size-4" />
                     Video Tour
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-[220px_1fr]">
-                    <a :href="videoTour.url" target="_blank" rel="noopener noreferrer"
-                        class="group relative aspect-video overflow-hidden rounded-xl bg-muted">
-                        <AppImage :src="videoTour.thumbnail" :alt="videoTour.title" class="size-full object-cover" />
-                        <div class="absolute inset-0 flex items-center justify-center bg-black/30">
-                            <span class="flex size-12 items-center justify-center rounded-full bg-white/90 text-black">
-                                <Play class="ml-0.5 size-5 fill-current" />
-                            </span>
-                        </div>
-                        <span class="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-1 text-[10px] text-white">
-                            {{ videoTour.duration }}
-                        </span>
-                    </a>
+                <div v-if="video" class="grid gap-4 sm:grid-cols-[220px_1fr]">
+                    <div ref="videoContainer" class="group relative aspect-video overflow-hidden rounded-xl bg-black">
+                        <video ref="videoPlayer" :src="video.url" class="size-full object-contain" controls
+                            preload="metadata" playsinline />
+                    </div>
 
                     <div class="flex flex-col justify-center gap-2">
                         <p class="text-sm font-semibold">
-                            {{ videoTour.title }}
+                            {{ video.name }}
                         </p>
+
                         <p class="text-xs text-muted-foreground">
                             Promotional video for this tour package.
                         </p>
-                        <a :href="videoTour.url" target="_blank" rel="noopener noreferrer"
-                            class="text-xs font-medium text-primary underline underline-offset-4">
-                            Open video
-                        </a>
+
+                        <span class="text-xs text-muted-foreground">
+                            {{ formatFileSize(video.size) }}
+                        </span>
                     </div>
+                </div>
+
+                <!-- EMPTY VIDEO -->
+                <div v-else
+                    class="flex flex-col items-center justify-center rounded-xl border border-dashed bg-muted/30 px-4 py-10 text-center">
+                    <span class="mb-3 flex size-12 items-center justify-center rounded-full bg-muted">
+                        <Film class="size-6 text-muted-foreground" />
+                    </span>
+
+                    <p class="text-sm font-medium">No promotional video</p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Upload a video to give visitors a preview of this tour.
+                    </p>
                 </div>
             </div>
         </CardContent>

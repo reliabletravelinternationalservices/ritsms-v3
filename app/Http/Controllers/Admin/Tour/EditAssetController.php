@@ -41,6 +41,7 @@ class EditAssetController extends Controller
 
     public function update(Tour $tour, TourAssetRequest $request, AssetService $service)
     {
+
         $service->update($tour, $request->validated());
         return redirect()->back();
     }

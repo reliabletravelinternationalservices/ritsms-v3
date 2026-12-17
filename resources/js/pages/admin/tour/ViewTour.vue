@@ -306,25 +306,7 @@ const badgeColor = (color: string) => {
                 </CardContent>
             </Card>
 
-            <!-- ====================================== -->
-            <!-- ACTIVE SECTION HEADER -->
-            <!-- ====================================== -->
 
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <component :is="currentSection.icon" class="size-5 text-amber-600" />
-
-                        <h2 class="text-lg font-bold tracking-tight">
-                            {{ currentSection.label }}
-                        </h2>
-                    </div>
-
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        {{ currentSection.description }}
-                    </p>
-                </div>
-            </div>
 
             <!-- ====================================== -->
             <!-- 01. TOUR INFORMATION -->
@@ -336,7 +318,8 @@ const badgeColor = (color: string) => {
             <!-- 02. MEDIA ASSETS -->
             <!-- ====================================== -->
 
-            <TourMediaAssetSection v-else-if="activeSection === 'assets'" :tour-id="tour.id" />
+            <TourMediaAssetSection v-else-if="activeSection === 'assets'" :tour-id="tour.id"
+                :gallery="tour.galleryAsset" :video="tour.videoAsset" />
 
             <!-- ====================================== -->
             <!-- 03. ITINERARY -->

@@ -8,7 +8,7 @@ import { formatFileSize } from '@/lib/utils';
 
 defineProps<{ image: ImageData }>()
 
-const emit = defineEmits<{ remove: [key: string] }>()
+const emit = defineEmits<{ remove: [key: string], rename: [value?: string] }>()
 </script>
 
 <template>
@@ -52,7 +52,8 @@ const emit = defineEmits<{ remove: [key: string] }>()
 
         <!-- DETAILS -->
         <div class="space-y-1.5 p-2.5">
-            <Input :model-value="image.name" placeholder="Image name" class="h-8 text-xs" />
+            <Input placeholder="Image name" class="h-8 text-xs" :model-value="image.name"
+                @update:model-value="(payload) => emit('rename', payload.toString())" />
 
             <p class="text-[10px] text-muted-foreground">
                 {{ formatFileSize(image.size) }}

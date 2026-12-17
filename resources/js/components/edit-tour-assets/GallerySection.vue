@@ -46,7 +46,9 @@ const emit = defineEmits<{
                 <VueDraggable v-model="images" item-key="key" :animation="200" ghost-class="opacity-40"
                     handle=".drag-handle" class="contents" @end="emit('sort')">
                     <div v-for="item in images" :key="item.key" class="min-w-0">
-                        <ImageCard :image="item" @remove="emit('remove', $event)" />
+                        <ImageCard :image="item" @remove="emit('remove', $event)" @rename="(value) => {
+                            item.name = value ?? ''
+                        }" />
                     </div>
                 </VueDraggable>
 

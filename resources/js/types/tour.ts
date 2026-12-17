@@ -1,4 +1,5 @@
 import { Country } from "./country-v2";
+import { MediaAsset } from "./media";
 import { Media } from "./media-v2";
 
 export type TourState = 'draft' | 'published' | 'archived';
@@ -199,6 +200,11 @@ export interface TourViewData {
 
     // relationship
     itinerary: TourViewItinerary[]  | null;
+
+    galleryAsset: MediaAsset[] | null;
+
+    videoAsset: MediaAsset | null
+
     created_at?: string | null;
     updated_at?: string | null;
 }

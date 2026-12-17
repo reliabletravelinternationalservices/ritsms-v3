@@ -43,6 +43,22 @@ class ViewTourController extends Controller
                     'url',
                     'alt_text',
                 ]),
+                'galleryAsset' => $tour->images?->map(fn($image) => $image->only([
+                    'id',
+                    'name',
+                    'url',
+                    'mime_type',
+                    'size',
+                    'sort_order'
+                ])),
+                'videoAsset' => $tour->video?->only([
+                    'id',
+                    'name',
+                    'url',
+                    'mime_type',
+                    'size',
+                    'sort_order'
+                ]),
                 'itinerary' => $tour->itinerary
                     ->map(fn($day) => $day->only([
                         'id',
