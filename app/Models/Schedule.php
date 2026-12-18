@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Schedule\Status;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -17,13 +18,22 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'discount_price',
     'departure_date',
     'return_date',
-    'min_pax',
-    'max_pax',
+    'status',
 ])]
 class Schedule extends Model
 {
     use SoftDeletes;
 
+    protected function casts(): array
+    {
+        return [
+            'status' => Status::class,
+            'price' => 'integer',
+            'discount_price' => 'integer',
+            'departure_date' => 'date',
+            'return_date' => 'date',
+        ];
+    }
     public function tour(): BelongsTo
     {
         return $this->belongsTo(Tour::class);

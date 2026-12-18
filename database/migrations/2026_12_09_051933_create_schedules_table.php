@@ -20,8 +20,7 @@ return new class extends Migration
             $table->decimal('discount_price', 10, 2)->nullable();
             $table->date('departure_date');
             $table->date('return_date');
-            $table->unsignedSmallInteger('min_pax')->default(1);
-            $table->unsignedSmallInteger('max_pax')->nullable();
+            $table->enum('status', ['available', 'few_slots', 'fully_booked'])->default('available');
             $table->softDeletes();
             $table->timestamps();
 

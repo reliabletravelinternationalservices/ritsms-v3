@@ -42,6 +42,7 @@ use App\Http\Controllers\Admin\Tour\DeleteTourController;
 use App\Http\Controllers\Admin\Tour\EditAssetController;
 use App\Http\Controllers\Admin\Tour\EditHotelAccommodationController;
 use App\Http\Controllers\Admin\Tour\EditItineraryController;
+use App\Http\Controllers\Admin\Tour\EditScheduleController;
 use App\Http\Controllers\Admin\Tour\EditTourController;
 use App\Http\Controllers\Admin\Tour\TourManagementController;
 use App\Http\Controllers\Admin\Tour\ViewTourController;
@@ -194,6 +195,13 @@ Route::domain(config('domain.admin'))->group(function () {
                         Route::controller(EditHotelAccommodationController::class)->group(function () {
                             Route::get('/edit', 'index')->name('hotels.edit.index');
                             Route::post('/update', 'update')->name('hotels.edit.update');
+                        });
+                    });
+
+                    Route::prefix('{tour}/schedules')->group(function () {
+                        Route::controller(EditScheduleController::class)->group(function () {
+                            Route::get('/edit', 'index')->name('schedules.edit.index');
+                            Route::post('/update', 'update')->name('schedules.edit.update');
                         });
                     });
                 });

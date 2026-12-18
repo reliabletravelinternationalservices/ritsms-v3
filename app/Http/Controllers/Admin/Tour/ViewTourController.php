@@ -17,7 +17,7 @@ class ViewTourController extends Controller
 
     public function index(Tour $tour)
     {
-        $tour->load(['thumbnail', 'itinerary']);
+        $tour->load(['thumbnail', 'itinerary', 'hotel.images']);
         return Inertia::render('admin/tour/ViewTour', [
             'tour' => [
                 ...$tour->only([
