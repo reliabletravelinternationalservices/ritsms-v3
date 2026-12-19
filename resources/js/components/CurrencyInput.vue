@@ -1,82 +1,98 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Icon } from '@iconify/vue';
-import { Input } from '@/components/ui/input';
+import { ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
+import { Input } from '@/components/ui/input'
 
 interface Props {
-    modelValue?: number | string;
-    placeholder?: string;
+    modelValue?: number | string | null
+    placeholder?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
     placeholder: 'e.g. 4,400.00',
-});
+})
 
 const emit = defineEmits<{
-    (e: 'update:modelValue', value: number): void;
-}>();
+    (e: 'update:modelValue', value: number | null): void
+}>()
+
+const inputValue = ref('')
 
 const formatNumber = (value: number) => {
     return value.toLocaleString('en-PH', {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
-    });
-};
+    })
+}
 
-const displayValue = computed({
-    get() {
-        if (
-            props.modelValue === null ||
-            props.modelValue === undefined ||
-            props.modelValue === ''
-        ) {
-            return '';
+const formatInput = (value: string) => {
+    let cleaned = value.replace(/[^0-9.]/g, '')
+
+    const parts = cleaned.split('.')
+
+    if (parts.length > 2) {
+        cleaned = parts[0] + '.' + parts.slice(1).join('')
+    }
+
+    if (cleaned.startsWith('.')) {
+        cleaned = '0' + cleaned
+    }
+
+    const [integer, decimal] = cleaned.split('.')
+
+    const formattedInteger = Number(integer || 0).toLocaleString('en-PH')
+
+    return decimal !== undefined
+        ? `${formattedInteger}.${decimal.slice(0, 2)}`
+        : formattedInteger
+}
+
+watch(
+    () => props.modelValue,
+    (value) => {
+        if (value === null || value === undefined || value === '') {
+            inputValue.value = ''
+            return
         }
 
-        const num = Number(props.modelValue);
-        return isNaN(num) ? '' : formatNumber(num);
+        const numeric = Number(value)
+
+        inputValue.value = Number.isFinite(numeric)
+            ? formatNumber(numeric)
+            : ''
     },
+    { immediate: true },
+)
 
-    set(value: string) {
-        // allow only numbers + dot
-        let cleaned = value.replace(/[^0-9.]/g, '');
+const onInput = (value: string | number) => {
+    const raw = String(value)
 
-        // prevent multiple dots
-        const parts = cleaned.split('.');
-        if (parts.length > 2) {
-            cleaned = parts[0] + '.' + parts.slice(1).join('');
-        }
+    if (!raw.trim()) {
+        inputValue.value = ''
+        emit('update:modelValue', null)
+        return
+    }
 
-        // remove leading dot like ".5"
-        if (cleaned.startsWith('.')) {
-            cleaned = '0' + cleaned;
-        }
+    const formatted = formatInput(raw)
 
-        const numeric = Number(cleaned);
+    inputValue.value = formatted
 
-        emit(
-            'update:modelValue',
-            isNaN(numeric) ? 0 : numeric
-        );
-    },
-});
+    const numeric = Number(formatted.replace(/,/g, ''))
+
+    emit(
+        'update:modelValue',
+        Number.isFinite(numeric) ? numeric : null,
+    )
+}
 </script>
 
 <template>
     <div class="relative">
-        <span
-            class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-        >
-            <Icon icon="mdi:currency-php" class="text-xl" />
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <Icon icon="mdi:currency-php" class="text-lg" />
         </span>
 
-        <Input
-            v-bind="$attrs"
-            type="text"
-            inputmode="decimal"
-            class="pl-10"
-            v-model="displayValue"
-            :placeholder="placeholder"
-        />
+        <Input v-bind="$attrs" type="text" inputmode="decimal" class="pl-10" :model-value="inputValue"
+            :placeholder="placeholder" @update:model-value="onInput" />
     </div>
 </template>

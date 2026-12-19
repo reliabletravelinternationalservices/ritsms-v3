@@ -2,11 +2,14 @@
 import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@iconify/vue'
+
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
+    PopoverPortal,
 } from '@/components/ui/popover'
+
 import { Calendar } from '@/components/ui/calendar'
 import type { DateValue } from '@internationalized/date'
 import { CalendarDate } from '@internationalized/date'
@@ -40,6 +43,7 @@ export interface MultiDatePickerProps {
      * Text classes
      */
     textClass?: string
+
     disabled?: boolean
 }
 
@@ -54,7 +58,7 @@ const props = withDefaults(
         calendarClass: '',
         iconClass: '',
         textClass: '',
-        disabled:false,
+        disabled: false,
     }
 )
 
@@ -73,19 +77,11 @@ function stringToDateValue(
         .split('-')
         .map(Number)
 
-    if (
-        !year ||
-        !month ||
-        !day
-    ) {
+    if (!year || !month || !day) {
         return null
     }
 
-    return new CalendarDate(
-        year,
-        month,
-        day
-    )
+    return new CalendarDate(year, month, day)
 }
 
 /**
@@ -119,24 +115,15 @@ const calendarDates = computed<DateValue[]>({
             .map(dateValueToString)
             .sort()
 
-        emit(
-            'update:modelValue',
-            dates
-        )
-
-        emit(
-            'change',
-            dates
-        )
+        emit('update:modelValue', dates)
+        emit('change', dates)
     },
 })
 
 /**
  * YYYY-MM-DD -> MM/DD/YYYY
  */
-function formatDisplayDate(
-    value: string
-): string {
+function formatDisplayDate(value: string): string {
     const [year, month, day] = value.split('-')
 
     if (!year || !month || !day) {
@@ -150,11 +137,8 @@ function formatDisplayDate(
  * Display selected dates.
  *
  * Example:
- *
  * 12/02/2026
- *
  * 12/02/2026, 01/10/2027
- *
  * 12/02/2026, 01/10/2027, +2
  */
 const displayValue = computed<string>(() => {
@@ -181,52 +165,35 @@ const displayValue = computed<string>(() => {
 <template>
     <Popover>
         <PopoverTrigger as-child>
-            <Button
-                :disabled="props.disabled"
-                type="button"
-                variant="outline"
-                :class="cn(
-                    'h-9 w-full justify-start gap-2 flex items-center justify-between',
-                    triggerClass
-                )"
-            >
-                <span
-                    :class="cn(
-                        'truncate text-sm',
-                        {
-                            'text-muted-foreground':
-                                props.modelValue.length === 0,
-                        },
-                        textClass
-                    )"
-                >
+            <Button :disabled="props.disabled" type="button" variant="outline" :class="cn(
+                'h-9 w-full justify-between gap-2 flex items-center',
+                triggerClass
+            )">
+                <span :class="cn(
+                    'truncate text-sm',
+                    {
+                        'text-muted-foreground':
+                            props.modelValue.length === 0,
+                    },
+                    textClass
+                )">
                     {{ displayValue }}
                 </span>
 
-                <Icon
-                    icon="iconoir:calendar"
-                    :class="cn(
-                        'size-4 shrink-0',
-                        iconClass
-                    )"
-                />
+                <Icon icon="iconoir:calendar" :class="cn(
+                    'size-4 shrink-0',
+                    iconClass
+                )" />
             </Button>
         </PopoverTrigger>
 
-        <PopoverContent
-            v-if="!props.disabled"
-            align="start"
-            :class="cn(
-                'w-auto p-0',
+        <PopoverPortal>
+            <PopoverContent v-if="!props.disabled" align="start" :side-offset="4" :class="cn(
+                'z-[9999] w-auto p-0',
                 contentClass
-            )"
-        >
-            <Calendar
-                v-model="calendarDates"
-                multiple
-                initial-focus
-                :class="calendarClass"
-            />
-        </PopoverContent>
+            )">
+                <Calendar v-model="calendarDates" multiple initial-focus :class="calendarClass" />
+            </PopoverContent>
+        </PopoverPortal>
     </Popover>
 </template>

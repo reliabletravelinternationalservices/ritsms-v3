@@ -16,8 +16,8 @@ return new class extends Migration
         Schema::create('schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('tour_id')->constrained('tours')->cascadeOnDelete();
+            $table->foreignId('schedule_group_id')->nullable()->constrained('schedule_group')->nullOnDelete();
             $table->decimal('price', 10, 2);
-            $table->decimal('discount_price', 10, 2)->nullable();
             $table->date('departure_date');
             $table->date('return_date');
             $table->enum('status', ['available', 'few_slots', 'fully_booked'])->default('available');

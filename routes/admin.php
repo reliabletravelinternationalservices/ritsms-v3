@@ -201,7 +201,7 @@ Route::domain(config('domain.admin'))->group(function () {
                     Route::prefix('{tour}/schedules')->group(function () {
                         Route::controller(EditScheduleController::class)->group(function () {
                             Route::get('/edit', 'index')->name('schedules.edit.index');
-                            Route::post('/update', 'update')->name('schedules.edit.update');
+                            Route::put('/update', 'update')->name('schedules.edit.update');
                         });
                     });
                 });

@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Table('schedules')]
 #[Fillable([
     'tour_id',
+    'schedule_group_id',
     'price',
-    'discount_price',
     'departure_date',
     'return_date',
     'status',
@@ -37,5 +37,10 @@ class Schedule extends Model
     public function tour(): BelongsTo
     {
         return $this->belongsTo(Tour::class);
+    }
+
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(ScheduleGroup::class);
     }
 }
